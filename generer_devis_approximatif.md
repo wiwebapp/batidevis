@@ -221,7 +221,7 @@ Next.js (frontend + API routes)
 Supabase
 ├── Auth → inscription / connexion du pro
 ├── PostgreSQL → toutes les données (pros, devis, questionnaires...)
-└── Storage → logos, photos uploadés par les pros
+└── Storage → logos, photos uploads par les pros
 ```
 
 ---
@@ -1428,7 +1428,7 @@ Frame Dropdown/default
 
 **Structure des routes :**
 
-```mardown
+```markdown
 src/app/[locale]/
 ├── (marketing)/     ← pages publiques
 ├── (dashboard)/     ← espace privé pro (auth requise)
