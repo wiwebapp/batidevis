@@ -239,3 +239,24 @@ export interface Subscription {
   created_at: string;
   updated_at: string;
 }
+
+// ----------------------------------------------------------------------------
+// 9. Types de requêtes composées (jointures) — pas des tables  1:1,
+// mais des formes réutilisées à plusieurs endroits de l'app
+// ----------------------------------------------------------------------------
+
+// Ligne "devis" affichée dans une liste (dashboard/accueil ET dashboard/devis),
+// avec le nom du secteur résolu (préconfiguré ou custom)
+export interface RecentQuoteRow {
+  id: string;
+  first_name: string;
+  last_name: string;
+  amount_min: number;
+  amount_max: number;
+  status: QuoteStatus;
+  created_at: string;
+  pro_sectors: {
+    custom_sector_name: string | null;
+    preconfigured_sectors: { name: string } | null;
+  } | null;
+}
