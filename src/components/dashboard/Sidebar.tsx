@@ -5,7 +5,7 @@ import { dashboardNavGroups } from '@/lib/dashboard-nav';
 import { cn } from '@/lib/utils';
 import { Logo } from '../ui/logo';
 
-interface SidebarNavProps {
+ export interface SidebarNavProps {
   onNavigate?: () => void;
 }
 
@@ -33,7 +33,7 @@ const SidebarNav = ({ onNavigate }: SidebarNavProps) => {
                 className={cn(
                   'flex items-center gap-3 rounded-sm px-3 py-2 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-brand-primary/10 text-brand-primary'
+                    ? 'bg-brand-primary/10 text-text-primary [&_svg]:text-brand-primary'
                     : 'text-text-secondary hover:bg-background-subtle hover:text-text-primary',
                 )}
               >

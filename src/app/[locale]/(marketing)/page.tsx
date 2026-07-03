@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 export default function HomePage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 p-8">
-      <div>
-        <h1 className="text-4xl font-semibold text-text-primary">
+      <div className="flex flex-col justify-center items-center">
+        <h1 className="h1">
           BatiDevis — Setup OK
         </h1>
         <p className="max-w-md text-center text-base text-text-secondary">

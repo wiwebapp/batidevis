@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { dashboardNavItems } from '@/lib/dashboard-nav';
 import { createClient } from '@/lib/supabase/client';
+import { getInitials } from '@/lib/utils';
 import { Bell, LogOut, Menu, User } from 'lucide-react';
 import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
@@ -16,9 +17,8 @@ import {
 import { Logo } from '../ui/logo';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { SidebarNav } from './Sidebar';
-import { getInitials } from '@/lib/utils';
 
-interface HeaderProps {
+export interface HeaderProps {
   firstName?: string;
   lastName?: string;
   avatarUrl?: string | null;
@@ -68,7 +68,7 @@ export const Header = ({ firstName, lastName, avatarUrl }: HeaderProps) => {
           </SheetContent>
         </Sheet>
 
-        <h1 className="text-lg font-semibold text-text-primary">
+        <h1 className="h4">
           {getPageTitle(pathname)}
         </h1>
       </div>
