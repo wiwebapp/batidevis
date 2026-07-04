@@ -660,8 +660,8 @@ Réseaux sociaux · Signature PDF · Conditions générales du pro
 4. **Arborescence** ✅ — terminé
 5. **Modèle de données** ✅ — terminé
 6. **Maquettes UX/UI** ✅ — terminées (Design System · Marketing · Dashboard · Espace Client)
-7. **Mise en place du projet** ✅ — terminé (session 07)
-8. **Authentification** ✅ — terminé (session 08)
+7. **Mise en place du projet** ✅
+8. **Authentification** ✅
 9. **Développement** — feature par feature (en cours)
 10. **Monétisation** — Stripe + plans tarifaires
 
@@ -1391,11 +1391,18 @@ Frame Dropdown/default
 
 - Support multi-devises (EUR, USD...) — à ajouter colonne `currency` sur `profiles` + utilitaire `formatCurrency()` quand l'internationalisation sera activée
 
+### 18.10 Reporté
+
+- Variante `warning` du Badge → token `status/warning`/`status/warning-bg` non défini dans le design system (section 16), à ajouter quand un vrai besoin se présente
+- Heuristiques de la checklist onboarding (`/dashboard` accueil) provisoires → à revalider une fois les pages Secteurs/Questionnaires/Tarifs/Intégration réellement codées
+- Personnalisation du `slug` par le pro (actuellement généré automatiquement à l'inscription avec suffixe UUID) → prévu dans `/dashboard/parametres`
+- Seed de faux devis (dummy data) → reporté à la session du tunnel de devis `[slug]/questionnaire/`, pour que les données générées correspondent à un vrai flow
+
 ---
 
 ## 19. Avancement Développement
 
-### Session 07 — Mise en place du projet ✅
+### Mise en place du projet ✅
 
 **Stack installée :**
 
@@ -1445,7 +1452,7 @@ src/app/[locale]/
 
 ---
 
-### Session 08 — Authentification ✅
+### Authentification ✅
 
 **Supabase Auth configuré :**
 
@@ -1482,3 +1489,60 @@ src/app/[locale]/
 - `React.FormEvent` déprécié depuis React 19.2.10 → remplacé par `React.SubmitEvent<HTMLFormElement>`
 - `proxy.ts` gère le préfixe locale (`/fr/dashboard` = `/dashboard` pour la comparaison de routes)
 - Redirection post-connexion via `?next=` préservée dans Google OAuth via `redirectTo`
+
+---
+
+### Schéma base de données + Layout Dashboard ✅
+
+**Schéma SQL (14 tables) :**
+
+- Toutes les tables de la section 15 créées dans Supabase, avec `check` constraints sur les colonnes à valeurs fermées (`plan`, `type` de question, `pricing_type`, `status` de devis, `billing_interval`) — verrouillage en base plutôt qu'uniquement côté code
+- Index sur les FK les plus interrogées (`profile_id`, `pro_sector_id`, etc.)
+- Trigger `set_updated_at` sur `profiles` et `subscriptions`
+
+**Row Level Security (RLS) activé sur les 14 tables :**
+
+- Décision d'architecture : les pages publiques `[slug]` et la soumission de devis passeront par des **Route Handlers Next.js avec `service_role`** (bypass RLS) — pas de policy publique `SELECT`/`INSERT` sur les tables sensibles
+- RLS protège uniquement l'accès **authentifié dashboard** : chaque pro ne voit/modifie que ses propres données (via `auth.uid()`, directement ou via jointure `pro_sectors`/`pro_questions`)
+- Aucune policy `INSERT` sur `quotes`/`quote_answers`/`quote_answer_options` → l'écriture de devis se fera exclusivement depuis le futur Route Handler public (session à venir)
+
+**Trigger de création automatique du profil (`handle_new_user`) :**
+
+- Se déclenche à l'insertion dans `auth.users` (inscription email ET Google OAuth) → crée automatiquement la ligne `profiles` correspondante
+- Gère les deux formats de metadata : `first_name`/`last_name` (formulaire email) et `full_name`/`avatar_url` (Google OAuth), avec repli sur `given_name`/`family_name`/`picture` selon disponibilité
+- `slug` généré automatiquement (nom nettoyé + suffixe basé sur l'UUID pour garantir l'unicité sans boucle de vérification) — personnalisation manuelle du slug par le pro prévue plus tard dans `/dashboard/parametres`
+
+**Seed référentiel :**
+
+- `preconfigured_sectors` peuplé avec 4 secteurs de départ (Peinture, Maçonnerie, Carrelage, Rénovation), leurs questions et options — données de production (pas des dummy data), nécessaires pour peupler la modale "Ajouter un secteur"
+- Décision : pas de seed de faux devis pour l'instant — prématuré tant que le tunnel de devis `[slug]/questionnaire/` n'existe pas ; à faire avec cette session future
+
+**Layout Dashboard (Sidebar + Header) :**
+
+- Sidebar sur-mesure (pas le composant `sidebar` officiel de Shadcn) : besoin réel = 240px fixe non-collapsible + hamburger mobile, plus simple à maintenir que le système complet de Shadcn (collapse icônes, persistance cookie, raccourcis clavier) qui répond à un besoin qu'on n'a pas
+- Navigation mobile via `Sheet` (Shadcn) déclenché depuis le Header
+- Header : titre de page déduit dynamiquement du pathname (source unique `dashboard-nav.ts` partagée avec la Sidebar), notifications (placeholder statique), avatar avec dropdown (profil + déconnexion fonctionnelle)
+- Helper `src/i18n/navigation.ts` créé (`createNavigation`) — nécessaire pour que les liens respectent le préfixe de locale
+
+**Page `/dashboard` (accueil) :**
+
+- Checklist onboarding (disparaît une fois complétée) avec heuristiques **provisoires** à affiner une fois les pages Secteurs/Questionnaires/Tarifs codées (ex: "questionnaire configuré" = au moins 1 question custom ajoutée)
+- 4 stats rapides, tableau des 5 derniers devis (avec état vide géré), 4 cartes d'accès rapide
+- Réutilisation des composants Shadcn existants (`Card`, `Badge`) plutôt que du HTML/CSS manuel — 2 variantes ajoutées à `badge.tsx` (`success`, `neutral`) ; variante `warning` **non ajoutée** faute de token `status/warning` défini dans le design system (à ajouter en section 16 quand le besoin se présentera)
+
+**Fichiers créés :**
+
+- `supabase/migrations/001_schema.sql` → `005_seed_referentiel.sql`
+- `src/types/index.ts` — interfaces TS miroir du schéma SQL (snake_case, pas de mapping camelCase) + types de requêtes composées (`RecentQuoteRow`)
+- `src/i18n/navigation.ts`
+- `src/lib/dashboard-nav.ts` — config de navigation, source unique Sidebar/Header
+- `src/lib/format.ts` — `formatCurrencyRange`, `formatDateShort` (séparé de `utils.ts`, qui reste dédié aux utilitaires génériques UI comme `cn()`)
+- `src/lib/utils.ts` — ajout de `getInitials`
+- `src/components/dashboard/sidebar.tsx`, `header.tsx`, `dashboard-shell.tsx`
+- `src/components/dashboard/stat-card.tsx`, `quote-status-badge.tsx`, `onboarding-checklist.tsx`, `quick-access-card.tsx`
+- `src/app/[locale]/(dashboard)/dashboard/page.tsx` — remplace le placeholder de test
+
+**Composants Shadcn installés :**
+`avatar`, `dropdown-menu`, `sheet`, `badge` (en plus de `button`, `input`, `label`, `card`, `separator`)
+
+**Convention actée cette session :** toujours `export interface`, même pour un type local — évite les allers-retours quand un autre fichier en a besoin plus tard.
