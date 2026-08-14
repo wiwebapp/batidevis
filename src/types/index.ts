@@ -1,3 +1,4 @@
+// src/types/index.ts
 // ============================================================================
 // BatiDevis — Types TypeScript
 // Miroir exact du schéma SQL (001_schema.sql). Convention : snake_case,
@@ -77,6 +78,15 @@ export interface ProSector {
   is_active: boolean;
   position: number;
   created_at: string;
+}
+
+export interface ProSectorListRow {
+  id: string;
+  custom_sector_name: string | null;
+  is_active: boolean;
+  position: number;
+  preconfigured_sector_id: string | null;
+  preconfigured_sectors: { name: string } | null;
 }
 
 export type NewProSector = Pick<
@@ -241,7 +251,21 @@ export interface Subscription {
 }
 
 // ----------------------------------------------------------------------------
-// 9. Types de requêtes composées (jointures) — pas des tables  1:1,
+// 9. Server Action
+//    - Résultat structuré retourné par toutes les Server Actions de mutation.
+//      Évite les ty/catch dispersés côté client : on lit juste `success` / `error`
+//      techniques (message déjà formulé en français)
+//    - Utilisé pour toutes les mutations (Secteurs, Questionnaires, Tarifs...).
+//      Permet au composant client d'afficher une erreur sans exposer les détails
+//      techniques (message déjà formulé en français)
+// ----------------------------------------------------------------------------
+export interface ActionResult {
+  success: boolean;
+  error?: string;
+}
+
+// ----------------------------------------------------------------------------
+// 10. Types de requêtes composées (jointures) — pas des tables  1:1,
 // mais des formes réutilisées à plusieurs endroits de l'app
 // ----------------------------------------------------------------------------
 
