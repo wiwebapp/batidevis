@@ -1444,6 +1444,35 @@ src/app/[locale]/
 └── auth/callback/   ← route callback OAuth + confirmation email
 ```
 
+**Structure du projet (à mettre à jour en temps réel) :**
+messages/
+  ├── fr.json                  # Traduction en français
+src/
+  ├── app/
+    │   └── [locale]/
+    │       ├── (marketing)/     # Pages publiques (accueil, pricing, login...)
+    │       ├── (dashboard)/     # Espace privé du pro (auth requise)
+    │       └── [slug]/          # Espace client public du pro
+    │       └── auth/            # Authentification
+    │   └── api/                 # Gestion des routes api
+  ├── components/
+  │   ├── ui/                    # Composants Shadcn/ui
+  │   ├── marketing/             # Composants pages marketing
+  │   ├── dashboard/             # Composants dashboard
+  │   ├── client/                # Composants espace client [slug]
+  │   └── shared/                # Composants partagés
+  ├── lib/
+  │   ├── supabase/              # Clients Supabase (browser, server, middleware)
+  │   ├── config.ts              # Variables d'environnement centralisées
+  │   ├── constants.ts           # Constantes métier
+  │   └── utils.ts               # Utilitaires (cn...)
+  ├── hooks/                     # Hooks React custom
+  ├── i18n/                      # Configuration next-intl
+  ├── types/                     # Types TypeScript globaux
+  ├── proxy.ts                   # Middleware Next.js
+supabase/
+  ├── migrations/                # Fichiers de migrations sql
+
 **Déploiement :**
 
 - Repo GitHub privé : `batidevis`
