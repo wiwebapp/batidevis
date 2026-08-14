@@ -1,3 +1,4 @@
+// src/components/dashboard/OnboardingChecklist.tsx
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
@@ -20,9 +21,7 @@ export const OnboardingChecklist = ({ items }: OnboardingChecklistProps) => {
 
   return (
     <div className="rounded-md border border-border-default bg-background-card p-4">
-      <h3 className="h4">
-        Pour bien démarrer
-      </h3>
+      <h3 className="h4">Pour bien démarrer</h3>
       <ul className="mt-3 flex flex-col gap-2">
         {items.map((item) => (
           <li key={item.href}>

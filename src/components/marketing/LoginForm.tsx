@@ -1,3 +1,4 @@
+// src/components/marketing/LoginForm.tsx
 'use client';
 
 import { createClient } from '@/lib/supabase/client';

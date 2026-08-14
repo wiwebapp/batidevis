@@ -1,3 +1,4 @@
+-- supabase/migrations/004_profile_trigger_google.sql
 -- ============================================================================
 -- BatiDevis — Correction trigger : support metadata Google OAuth
 -- À exécuter après 003_profile_trigger.sql
@@ -20,7 +21,7 @@ declare
   google_full_name text;
   base_slug       text;
 begin
-  -- Métadata Google : full_name (ou name en repli)
+  -- MetaData Google : full_name (ou name en repli)
   google_full_name := nullif(trim(coalesce(
     new.raw_user_meta_data->>'full_name',
     new.raw_user_meta_data->>'name'

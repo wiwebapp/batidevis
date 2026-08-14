@@ -1,3 +1,4 @@
+-- supabase/migrations/001_schema.sql
 -- ============================================================================
 -- BatiDevis — Schéma de base de données (Session 09)
 -- À exécuter dans Supabase → SQL Editor
@@ -36,7 +37,7 @@ create table public.profiles (
 comment on table public.profiles is 'Données métier du pro, en extension de auth.users';
 
 -- ============================================================================
--- 2. PRECONFIGURED_SECTORS — secteurs créés par BatiDevis, dispo pour tous
+-- 2. PRECONFIGURED_SECTORS — secteurs créés par BatiDevis, disponible pour tous
 -- ============================================================================
 
 create table public.preconfigured_sectors (

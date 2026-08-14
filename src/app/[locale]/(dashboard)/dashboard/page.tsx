@@ -1,3 +1,4 @@
+// src/app/[locale]/(dashboard)/dashboard/page.tsx 
 import { OnboardingChecklist } from '@/components/dashboard/OnboardingChecklist';
 import { QuickAccessCard } from '@/components/dashboard/QuickAccessCard';
 import { QuoteStatusBadge } from '@/components/dashboard/QuoteStatusBadge';
@@ -107,7 +108,7 @@ export default async function DashboardHomePage() {
         (preconfiguredOptionPricingCount ?? 0) > 0,
     },
     {
-      label: 'Partager votre lient client',
+      label: 'Partager votre lien client',
       href: '/dashboard/integration',
       done: (quotesTotal ?? 0) > 0,
     },

@@ -1,3 +1,4 @@
+// src/app/[locale]/(dashboard)/page.tsx
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';

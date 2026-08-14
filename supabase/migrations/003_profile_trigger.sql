@@ -1,3 +1,4 @@
+-- supabase/migrations/003_profile_trigger.sql
 -- ============================================================================
 -- BatiDevis — Trigger : création automatique du profil à l'inscription
 -- À exécuter après 001_schema.sql et 002_rls.sql

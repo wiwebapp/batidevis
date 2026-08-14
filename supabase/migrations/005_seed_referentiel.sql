@@ -1,3 +1,4 @@
+-- supabase/migrations/005_seed_referentiel.sql
 -- ============================================================================
 -- BatiDevis — Seed référentiel (secteurs + questions préconfigurés)
 -- Données de production, pas des dummy data : nécessaires dès la session 10

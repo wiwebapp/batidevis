@@ -1,3 +1,4 @@
+// src/lib/format.ts
 // Formatage d'une fourchette de devis, ex (1200, 1800) -> "1 200 - 1 800 €"
 export const formatCurrencyRange = (min: number, max: number): string => {
   const formatter = new Intl.NumberFormat('fr-FR', {

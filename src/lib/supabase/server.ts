@@ -1,3 +1,4 @@
+// src/lib/supabase/server.ts
 import config from '@/lib/config';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';

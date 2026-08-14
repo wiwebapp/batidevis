@@ -1,3 +1,4 @@
+// src/app/[locale]/auth/callback/route.ts
 import config from '@/lib/config';
 import { createClient } from '@/lib/supabase/server';
 import type { EmailOtpType } from '@supabase/supabase-js';

@@ -1,3 +1,4 @@
+// src/components/dashboard/QuoteStatusBadge.tsx
 import { Badge } from '@/components/ui/badge';
 import { QuoteStatus } from '@/types';
 

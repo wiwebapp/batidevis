@@ -1,3 +1,4 @@
+// src/components/dashboard/Sidebar.tsx
 'use client';
 
 import { Link, usePathname } from '@/i18n/navigation';
@@ -5,7 +6,7 @@ import { dashboardNavGroups } from '@/lib/dashboard-nav';
 import { cn } from '@/lib/utils';
 import { Logo } from '../ui/logo';
 
- export interface SidebarNavProps {
+export interface SidebarNavProps {
   onNavigate?: () => void;
 }
 

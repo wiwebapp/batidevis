@@ -1,3 +1,4 @@
+// src/components/marketing/RegisterForm.tsx
 'use client';
 
 import { createClient } from '@/lib/supabase/client';

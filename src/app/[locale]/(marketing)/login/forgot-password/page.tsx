@@ -1,3 +1,4 @@
+// src/app/[locale]/(marketing)/login/forgot-password/page.tsx 
 import { ForgotPasswordForm } from '@/components/marketing/ForgotPasswordForm';
 import { Logo } from '@/components/ui/logo';
 import Link from 'next/link';

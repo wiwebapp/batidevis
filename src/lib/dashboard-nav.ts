@@ -1,3 +1,4 @@
+// src/lib/dashboard-nav.ts
 import {
   BarChart3,
   FileText,
@@ -85,4 +86,6 @@ export const dashboardNavGroups: DashboardNavGroup[] = [
 ];
 
 // Aplatit les groupes pour faciliter la recherche du titre de page actif
-export const dashboardNavItems: DashboardNavItem[] = dashboardNavGroups.flatMap((group) => group.items);
+export const dashboardNavItems: DashboardNavItem[] = dashboardNavGroups.flatMap(
+  (group) => group.items,
+);

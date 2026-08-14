@@ -1,3 +1,4 @@
+// src/lib/supabase/middleware.ts
 import config from '@/lib/config';
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
@@ -79,7 +80,7 @@ export async function updateSession(request: NextRequest) {
   );
   if (user && isAuthRoute) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = '/dashboard';
     return NextResponse.redirect(url);
   }
 

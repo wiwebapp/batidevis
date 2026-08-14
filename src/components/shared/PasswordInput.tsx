@@ -1,3 +1,4 @@
+// src/components/shared/PasswordInput.tsx
 'use client';
 
 import { cn } from '@/lib/utils';
@@ -35,11 +36,7 @@ export const PasswordInput = ({ className, ...props }: PasswordInputProps) => {
           visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
         }
       >
-        {visible ? (
-          <EyeOff className="w-4 h-4" />
-        ) : (
-          <Eye className="w-4 h-4" />
-        )}
+        {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
       </button>
     </div>
   );

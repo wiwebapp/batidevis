@@ -1,3 +1,4 @@
+/* src/app/global.css */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -141,6 +142,8 @@
 
   --color-status-success: var(--status-success);
   --color-status-success-bg: var(--status-success-bg);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-bg: var(--status-warning-bg);
   --color-status-error: var(--status-error);
   --color-status-error-bg: var(--status-error-bg);
 

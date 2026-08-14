@@ -1,3 +1,4 @@
+-- supabase/migrations/001_rls.sql
 -- ============================================================================
 -- BatiDevis — Row Level Security (Session 09, étape 2)
 -- À exécuter après 001_schema.sql

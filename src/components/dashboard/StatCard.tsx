@@ -1,3 +1,4 @@
+// src/components/dashboard/StatCard.tsx
 import { Card, CardContent } from '@/components/ui/card';
 
 export interface StatCardProps {

@@ -1,3 +1,4 @@
+// src/app/[locale]/(marketing)/login/page.tsx 
 import { LoginForm } from '@/components/marketing/LoginForm';
 import { Logo } from '@/components/ui/logo';
 import Link from 'next/link';

@@ -1,3 +1,4 @@
+// src/hooks/use-auth.ts
 'use client';
 
 import { createClient } from '@/lib/supabase/client';

@@ -1,3 +1,4 @@
+// src/components/dashboard/DashboardShell.tsx
 import { createClient } from '@/lib/supabase/server';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
