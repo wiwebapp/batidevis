@@ -1,3 +1,4 @@
+// src/app/[locale]/layout.tsx
 import { routing } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
 import type { Metadata } from 'next';
@@ -6,6 +7,7 @@ import { getMessages } from 'next-intl/server';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import '../globals.css';
+import { Toaster } from '@/components/ui/sonner';
 
 const inter = Inter({
   variable: '--font-inter',
@@ -54,6 +56,7 @@ export default async function LocaleLayout({
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider messages={messages}>
           {children}
+          <Toaster />
         </NextIntlClientProvider>
       </body>
     </html>
