@@ -691,7 +691,414 @@ Réseaux sociaux · Signature PDF · Conditions générales du pro
 
 ---
 
-## 14. Trello — Structure
+## 14. Fichiers du projet et leurs utilités
+
+### Liste exhaustive des fichiers du projet
+
+> Fichiers suivis par Git, hors dossiers générés de dépendances/build (`node_modules`, `.next`, etc.).
+
+#### Fichiers racine
+
+```markdown
+.env.example
+.gitignore
+README.md
+components.json
+eslint.config.mjs
+generer_devis_approximatif.md
+messages/fr.json
+next.config.ts
+package-lock.json
+package.json
+postcss.config.mjs
+public/file.svg
+public/globe.svg
+public/next.svg
+public/vercel.svg
+public/window.svg
+src/app/[locale]/(dashboard)/dashboard/apparence/page.tsx
+src/app/[locale]/(dashboard)/dashboard/devis/[id]/page.tsx
+src/app/[locale]/(dashboard)/dashboard/devis/page.tsx
+src/app/[locale]/(dashboard)/dashboard/integration/page.tsx
+src/app/[locale]/(dashboard)/dashboard/page.tsx
+src/app/[locale]/(dashboard)/dashboard/parametres/page.tsx
+src/app/[locale]/(dashboard)/dashboard/questionnaires/page.tsx
+src/app/[locale]/(dashboard)/dashboard/secteurs/SectorsPageContent.tsx
+src/app/[locale]/(dashboard)/dashboard/secteurs/actions.ts
+src/app/[locale]/(dashboard)/dashboard/secteurs/loading.tsx
+src/app/[locale]/(dashboard)/dashboard/secteurs/page.tsx
+src/app/[locale]/(dashboard)/dashboard/statistiques/page.tsx
+src/app/[locale]/(dashboard)/dashboard/tarifs/page.tsx
+src/app/[locale]/(dashboard)/layout.tsx
+src/app/[locale]/(marketing)/cgu/page.tsx
+src/app/[locale]/(marketing)/contact/page.tsx
+src/app/[locale]/(marketing)/faq/page.tsx
+src/app/[locale]/(marketing)/fonctionnalites/page.tsx
+src/app/[locale]/(marketing)/login/forgot-password/page.tsx
+src/app/[locale]/(marketing)/login/page.tsx
+src/app/[locale]/(marketing)/mentions-legales/page.tsx
+src/app/[locale]/(marketing)/page.tsx
+src/app/[locale]/(marketing)/politique-de-confidentialite/page.tsx
+src/app/[locale]/(marketing)/pricing/page.tsx
+src/app/[locale]/(marketing)/register/page.tsx
+src/app/[locale]/[slug]/merci/page.tsx
+src/app/[locale]/[slug]/page.tsx
+src/app/[locale]/[slug]/questionnaires/page.tsx
+src/app/[locale]/auth/callback/route.ts
+src/app/[locale]/layout.tsx
+src/app/[locale]/not-found.tsx
+src/app/api/webhooks/stripe/route.ts
+src/app/favicon.ico
+src/app/globals.css
+src/app/layout.tsx
+src/components/dashboard/AddSectorModal.tsx
+src/components/dashboard/DashboardShell.tsx
+src/components/dashboard/Header.tsx
+src/components/dashboard/OnboardingChecklist.tsx
+src/components/dashboard/QuickAccessCard.tsx
+src/components/dashboard/QuoteStatusBadge.tsx
+src/components/dashboard/SectorCard.tsx
+src/components/dashboard/Sidebar.tsx
+src/components/dashboard/StatCard.tsx
+src/components/dashboard/UpgradeBanner.tsx
+src/components/marketing/ForgotPasswordForm.tsx
+src/components/marketing/LoginForm.tsx
+src/components/marketing/RegisterForm.tsx
+src/components/shared/PasswordInput.tsx
+src/components/ui/alert-dialog.tsx
+src/components/ui/avatar.tsx
+src/components/ui/badge.tsx
+src/components/ui/button.tsx
+src/components/ui/card.tsx
+src/components/ui/dialog.tsx
+src/components/ui/dropdown-menu.tsx
+src/components/ui/google-icon.tsx
+src/components/ui/input.tsx
+src/components/ui/label.tsx
+src/components/ui/logo.tsx
+src/components/ui/separator.tsx
+src/components/ui/sheet.tsx
+src/components/ui/skeleton.tsx
+src/components/ui/sonner.tsx
+src/hooks/use-auth.ts
+src/i18n/navigation.ts
+src/i18n/request.ts
+src/i18n/routing.ts
+src/lib/config.ts
+src/lib/constants.ts
+src/lib/dashboard-nav.ts
+src/lib/format.ts
+src/lib/plans.test.ts
+src/lib/plans.ts
+src/lib/supabase/client.ts
+src/lib/supabase/middleware.ts
+src/lib/supabase/server.ts
+src/lib/utils.ts
+src/proxy.ts
+src/types/index.ts
+supabase/migrations/001_schema.sql
+supabase/migrations/002_rls.sql
+supabase/migrations/003_profile_trigger.sql
+supabase/migrations/004_profile_trigger_google.sql
+supabase/migrations/005_seed_referentiel.sql
+tsconfig.json
+vitest.config.ts
+```
+
+#### Groupé par dossier
+
+```markdown
+src/
+├── app/
+│ ├── api/webhooks/stripe/route.ts
+│ ├── favicon.ico
+│ ├── globals.css
+│ ├── layout.tsx
+│ ├── [locale]/
+│ │ ├── (dashboard)/dashboard/apparence/page.tsx
+│ │ ├── (dashboard)/dashboard/devis/[id]/page.tsx
+│ │ ├── (dashboard)/dashboard/devis/page.tsx
+│ │ ├── (dashboard)/dashboard/integration/page.tsx
+│ │ ├── (dashboard)/dashboard/page.tsx
+│ │ ├── (dashboard)/dashboard/parametres/page.tsx
+│ │ ├── (dashboard)/dashboard/questionnaires/page.tsx
+│ │ ├── (dashboard)/dashboard/secteurs/SectorsPageContent.tsx
+│ │ ├── (dashboard)/dashboard/secteurs/actions.ts
+│ │ ├── (dashboard)/dashboard/secteurs/loading.tsx
+│ │ ├── (dashboard)/dashboard/secteurs/page.tsx
+│ │ ├── (dashboard)/dashboard/statistiques/page.tsx
+│ │ ├── (dashboard)/dashboard/tarifs/page.tsx
+│ │ ├── (dashboard)/layout.tsx
+│ │ ├── (marketing)/cgu/page.tsx
+│ │ ├── (marketing)/contact/page.tsx
+│ │ ├── (marketing)/faq/page.tsx
+│ │ ├── (marketing)/fonctionnalites/page.tsx
+│ │ ├── (marketing)/login/forgot-password/page.tsx
+│ │ ├── (marketing)/login/page.tsx
+│ │ ├── (marketing)/mentions-legales/page.tsx
+│ │ ├── (marketing)/page.tsx
+│ │ ├── (marketing)/politique-de-confidentialite/page.tsx
+│ │ ├── (marketing)/pricing/page.tsx
+│ │ ├── (marketing)/register/page.tsx
+│ │ ├── [slug]/merci/page.tsx
+│ │ ├── [slug]/page.tsx
+│ │ ├── [slug]/questionnaires/page.tsx
+│ │ ├── auth/callback/route.ts
+│ │ ├── layout.tsx
+│ │ └── not-found.tsx
+├── components/
+│ ├── dashboard/
+│ │ ├── AddSectorModal.tsx
+│ │ ├── DashboardShell.tsx
+│ │ ├── Header.tsx
+│ │ ├── OnboardingChecklist.tsx
+│ │ ├── QuickAccessCard.tsx
+│ │ ├── QuoteStatusBadge.tsx
+│ │ ├── SectorCard.tsx
+│ │ ├── Sidebar.tsx
+│ │ ├── StatCard.tsx
+│ │ └── UpgradeBanner.tsx
+│ ├── marketing/
+│ │ ├── ForgotPasswordForm.tsx
+│ │ ├── LoginForm.tsx
+│ │ └── RegisterForm.tsx
+│ ├── shared/
+│ │ └── PasswordInput.tsx
+│ └── ui/
+│ ├── alert-dialog.tsx
+│ ├── avatar.tsx
+│ ├── badge.tsx
+│ ├── button.tsx
+│ ├── card.tsx
+│ ├── dialog.tsx
+│ ├── dropdown-menu.tsx
+│ ├── google-icon.tsx
+│ ├── input.tsx
+│ ├── label.tsx
+│ ├── logo.tsx
+│ ├── separator.tsx
+│ ├── sheet.tsx
+│ ├── skeleton.tsx
+│ └── sonner.tsx
+├── hooks/
+│ └── use-auth.ts
+├── i18n/
+│ ├── navigation.ts
+│ ├── request.ts
+│ └── routing.ts
+├── lib/
+│ ├── config.ts
+│ ├── constants.ts
+│ ├── dashboard-nav.ts
+│ ├── format.ts
+│ ├── plans.test.ts
+│ ├── plans.ts
+│ ├── supabase/
+│ │ ├── client.ts
+│ │ ├── middleware.ts
+│ │ └── server.ts
+│ └── utils.ts
+├── proxy.ts
+├── types/
+│ └── index.ts
+└── ...
+```
+
+### Fichiers de données / Supabase
+
+```markdown
+supabase/
+├── migrations/
+│ ├── 001_schema.sql
+│ ├── 002_rls.sql
+│ ├── 003_profile_trigger.sql
+│ ├── 004_profile_trigger_google.sql
+│ └── 005_seed_referentiel.sql
+└── ...
+```
+
+### Fichiers de traduction
+
+```markdown
+messages/
+└── fr.json
+```
+
+### Fichiers publics
+
+```markdown
+public/
+├── file.svg
+├── globe.svg
+├── next.svg
+├── vercel.svg
+└── window.svg
+```
+
+### Fichiers de configuration
+
+```markdown
+components.json
+eslint.config.mjs
+next.config.ts
+package.json
+package-lock.json
+postcss.config.mjs
+tsconfig.json
+vitest.config.ts
+```
+
+### Documentation
+
+```markdown
+README.md
+generer_devis_approximatif.md
+```
+
+---
+
+## 15. Structure de versioning Git
+
+### Règle proposée
+
+On garde une logique simple et claire :
+
+```markdown
+main
+└── features
+├── data-base-schema-dashboard-layout-auth
+├── sectors
+└── ...
+```
+
+### Signification
+
+- `main` : branche de production / base stable du projet
+- `features` : branche de regroupement des fonctionnalités en cours
+- `data-base-schema-dashboard-layout-auth` : branche dédiée à la base de données, l'authentification et le layout dashboard
+- `sectors` : branche dédiée aux secteurs d'activité
+- etc.
+
+### Règle de travail
+
+Pour chaque nouvelle fonctionnalité :
+
+```bash
+git switch features
+git switch -c auth
+# développer la fonctionnalité
+# commit
+# revenir sur features
+# fusionner la branche dans features si elle est validée
+git switch features
+git merge auth
+```
+
+Ou pour une autre feature :
+
+```bash
+git switch features
+git switch -c sectors
+# développer la fonctionnalité
+# commit
+git switch features
+git merge sectors
+```
+
+### Avantages
+
+- `main` reste propre et stable
+- `features` regroupe les développements en cours
+- chaque feature a son propre historique propre
+- les PR / review sont plus lisibles
+- les conflits sont limités et mieux gérés
+
+### Bonnes pratiques
+
+- Ne jamais commit directement sur `main`
+- Ne jamais travailler directement sur `features` si tu veux isoler une feature
+- Créer une branche enfant pour chaque fonctionnalité
+- Merger proprement dans `features` une fois validé
+- Ne pas mélanger plusieurs fonctionnalités dans un même commit
+
+### Exemple de workflow recommandé
+
+```bash
+git switch main
+git pull origin main
+git switch -c features
+
+git switch -c auth
+# travail auth
+# à la fin de la fonctionnalité propose moi des commit
+
+git switch features
+git merge auth
+
+git switch -c sectors
+# travail secteurs
+# à la fin de la fonctionnalité propose moi des commit
+
+git switch features
+git merge sectors
+```
+
+### Vérification de la structure
+
+Pour vérifier la hiérarchie des branches :
+
+```bash
+git branch -avv
+git log --oneline --decorate --graph --all
+git merge-base --is-ancestor main features; echo "main_ancestor_of_features:$?"
+git merge-base --is-ancestor features auth; echo "features_ancestor_of_auth:$?"
+git merge-base --is-ancestor features sectors; echo "features_ancestor_of_sectors:$?"
+```
+
+Résultat attendu :
+
+- `main_ancestor_of_features:0`
+- `features_ancestor_of_auth:0` si `auth` est bien créée depuis `features`
+- `features_ancestor_of_sectors:0` si `sectors` est bien créée depuis `features`
+
+### Point important
+
+La branche `features` ne “contient” pas automatiquement les commits des branches enfants par magie. La vraie logique Git est :
+
+- créer la branche enfant depuis `features`
+- coder dedans
+- merger dans `features` quand c’est validé
+
+C’est cette logique qui permet d’avoir un workflow propre et maintenable sur un projet de ce type.
+
+---
+
+- `src/components/ui/*` : primitives visuelles réutilisées partout (boutons, dialogs, inputs, badges...).
+- `src/hooks/use-auth.ts` : gestion de l'état d'authentification côté client.
+- `src/lib/plans.ts` : règles de plan, limites, autorisations et features par abonnement.
+- `src/lib/supabase/client.ts` : client front Supabase.
+- `src/lib/supabase/server.ts` : helper server-side pour les opérations côté serveur.
+- `src/lib/supabase/middleware.ts` : middleware d'auth et de redirection.
+- `supabase/migrations/*.sql` : schéma SQL, RLS, trigger, seed initial.
+- `messages/fr.json` : contenu textuel et libellés FR de l'application.
+
+### Rôle du fichier de documentation
+
+- `generer_devis_approximatif.md` : document de référence produit / architecture / roadmap / règles métier du projet.
+- Il sert de mémoire visuelle pour la conception, la structure du code et la priorisation des features.
+
+### Ce que l'on garde en tête dans la structure
+
+- `app/` = les routes utilisateur.
+- `components/` = la UI.
+- `lib/` = la logique métier et les helpers.
+- `supabase/` = la donnée et les règles de sécurité.
+- `messages/` = les ressources de langue.
+- `public/` = les fichiers statiques.
+
+---
+
+## 16. Trello — Structure
 
 ### Colonnes
 
@@ -720,14 +1127,13 @@ Réseaux sociaux · Signature PDF · Conditions générales du pro
 - 🗂️ Arborescence — 🟢 Terminé ⚫ Technique
 - 🗄️ Modèle de données — 🟢 Terminé ⚫ Technique
 - 🎨 Maquettes UX/UI — 🟢 Terminé 🟣 Design
+- 🏗️ Mise en place du projet — 🟢 Terminé ⚫ Technique _(rattrapage : déjà terminé depuis la session 07, la carte n'avait pas été déplacée)_
+- 🔐 Authentification & Multi-tenant — 🟢 Terminé ⚫ Technique _(rattrapage : déjà terminé depuis la session 08)_
+- 🗄️ Base de données & Layout Dashboard — 🟢 Terminé ⚫ Technique _(rattrapage : déjà terminé depuis la session 09)_
+- 🗂️ Dashboard — Secteurs d'activité — 🟢 Terminé ⚫ Technique 🟣 Design _(session 10 : CRUD complet — Server Actions, page avec états vide/limite, SectorCard avec activer/désactiver/modifier/supprimer, AddSectorModal, toasts de confirmation)_
 
 **📋 Backlog**  
 
-- 🏗️ Mise en place du projet — ⚫ Technique
-- 🔐 Authentification & Multi-tenant — ⚫ Technique
-- 🗄️ Base de données & Layout Dashboard — ⚫ Technique
-- 🏠 Espace marketing — ⚫ Technique 🟣 Design
-- 🗂️ Dashboard — Secteurs d'activité — ⚫ Technique 🟣 Design
 - 📋 Dashboard — Questionnaires & Tarifs — ⚫ Technique 🟣 Design
 - 🎨 Dashboard — Apparence — ⚫ Technique 🟣 Design
 - 🔗 Dashboard — Intégration — ⚫ Technique 🟣 Design
@@ -736,10 +1142,12 @@ Réseaux sociaux · Signature PDF · Conditions générales du pro
 - 📊 Dashboard — Statistiques — ⚫ Technique 🟣 Design
 - 💳 Monétisation — Stripe — ⚫ Technique
 - 🧪 Tests & Mise en ligne — ⚫ Technique 🟣 Design
+- 🏠 Espace marketing — ⚫ Technique 🟣 Design
 
 **💡 Idées futures**  
 
 - 💡 Idées futures — 💛 Idées futures
+- 🖼️ Images des secteurs (préconfigurés et custom) — 💛 Idées futures ⚫ Technique 🟣 Design _(session dédiée, voir section 18.11)_
 
 **Règles métier :**
 
@@ -749,7 +1157,7 @@ Réseaux sociaux · Signature PDF · Conditions générales du pro
 
 ---
 
-## 15. Modèle de données
+## 17. Modèle de données
 
 ### Vue d'ensemble
 
@@ -966,8 +1374,8 @@ quote_id                  uuid  NOT NULL · FK → quotes(id) · ON DELETE CASCA
 preconfigured_question_id uuid  FK → preconfigured_questions(id) · ON DELETE SET NULL
 pro_question_id           uuid  FK → pro_questions(id) · ON DELETE SET NULL
 answer_text               text
-answer_number             numeric
-created_at                timestamptz NOT NULL DEFAULT now()
+answer_number              numeric
+created_at                 timestamptz NOT NULL DEFAULT now()
 
 CHECK (
   (preconfigured_question_id IS NOT NULL AND pro_question_id IS NULL)
@@ -1025,7 +1433,7 @@ Devis final = somme de tous les impacts + application des coefficients en dernie
 
 ---
 
-## 16. Design System — Figma
+## 18. Design System — Figma
 
 ### Organisation Figma
 
@@ -1238,7 +1646,7 @@ Frame Dropdown/default
 
 ---
 
-## 17. Avancement Maquettes
+## 19. Avancement Maquettes
 
 ### Page d'accueil `/` ✅ — terminée
 
@@ -1329,7 +1737,7 @@ Frame Dropdown/default
 - Plan Free → contenu grisé 40% + Upgrade/Banner + bouton disabled
 - Statistiques Pro → filtre Période uniquement (pas de filtre Secteur) + Upgrade/Banner pour inciter à passer Business
 - Statistiques Business → filtre Période + bouton "Exporter CSV" · stats avancées en section séparée
-- `Sector / Card` → texte + chevron-right uniquement · pas d'icône secteur (non scalable avec secteurs custom)
+- `Sector / Card` → texte + chevron-right uniquement · pas d'icône secteur (non scalable avec secteurs custom) _(nuancé en session 10 — voir section 18.11 : une image par secteur reste envisagée mais reportée à une session Storage dédiée)_
 - `Questionnaire / Footer` → 2 zones : background/card (bouton Continuer) · background/page (mention BatiDevis)
 - `Questionnaire / Header` → variante `simple` (sans progression ni retour) utilisée sur `Client / Thank You`
 - `Client / Home / Multi` → bouton "Démarrer mon devis" disabled par défaut · actif après sélection d'une carte
@@ -1337,7 +1745,7 @@ Frame Dropdown/default
 
 ---
 
-## 18. Remis à plus tard
+## 20. Remis à plus tard
 
 ### 18.1 Design / Maquettes
 
@@ -1360,7 +1768,8 @@ Frame Dropdown/default
 
 ### 18.3 Dashboard
 
-- Page dashboard actuelle = placeholder de test (email + déconnexion) → à remplacer par la vraie page (checklist onboarding, stats rapides...)
+- Page dashboard actuelle = placeholder de test (email + déconnexion) → à remplacer par la vraie page (checklist onboarding, stats rapides...) _(fait en session 09)_
+- Icône des secteurs préconfigurés (colonne `icon` déjà en base, ex: `paint-roller`) non branchée sur `SectorCard` ni sur le picker `[slug]/` — à faire quand utile, coût quasi nul (donnée déjà présente en base depuis le seed)
 
 ### 18.4 Authentification
 
@@ -1393,14 +1802,23 @@ Frame Dropdown/default
 
 ### 18.10 Reporté
 
-- Variante `warning` du Badge → token `status/warning`/`status/warning-bg` non défini dans le design system (section 16), à ajouter quand un vrai besoin se présente
-- Heuristiques de la checklist onboarding (`/dashboard` accueil) provisoires → à revalider une fois les pages Secteurs/Questionnaires/Tarifs/Intégration réellement codées
+- Variante `warning` du Badge → token `status/warning`/`status/warning-bg` non défini dans le design system (section 16), à ajouter quand un vrai besoin se présente _(obsolète : les tokens et la variante existent déjà dans `globals.css`/`badge.tsx` — utilisée en session 10 pour le message de limite atteinte dans AddSectorModal — item à retirer du backlog, section 16 à mettre à jour pour refléter les tokens réels)_
+- Heuristiques de la checklist onboarding (`/dashboard` accueil) provisoires → à revalider une fois les pages Secteurs/Questionnaires/Tarifs/Intégration réellement codées _(Secteurs codé en session 10 — à revalider une fois Questionnaires et Tarifs codés aussi)_
 - Personnalisation du `slug` par le pro (actuellement généré automatiquement à l'inscription avec suffixe UUID) → prévu dans `/dashboard/parametres`
 - Seed de faux devis (dummy data) → reporté à la session du tunnel de devis `[slug]/questionnaire/`, pour que les données générées correspondent à un vrai flow
+- Race condition (TOCTOU) sur le check de limite de secteurs — `isSectorLimitReached` (lecture du count) et l'insertion (`addPreconfiguredSector`/`addCustomSector`) ne sont pas dans une transaction atomique côté DB ; un double-clic très rapide sur deux boutons différents pourrait théoriquement dépasser la limite d'une unité. Mitigation actuelle : bouton désactivé pendant sa propre requête (`pendingIds` en `Set`). Accepté pour le MVP au vu du trafic attendu ; si un abus réel est constaté, corriger via une fonction Postgres transactionnelle (check + insert atomiques dans une seule transaction) plutôt que de complexifier le code applicatif préventivement
+
+### 18.11 Images des secteurs (préconfigurés et custom)
+
+- Idée validée (session 10) mais reportée à une **session dédiée** : mise en place propre de Supabase Storage (bucket, policies RLS, composant d'upload, validation de fichier) — ce serait la première utilisation de Storage dans le projet, autant la faire une fois correctement et la réutiliser ensuite pour le logo du pro (`/dashboard/apparence`)
+- Exigence actée : chaque secteur (préconfiguré **et** custom) doit pouvoir avoir une image ; en l'absence d'image → image placeholder ou pas d'image du tout (comportement exact à trancher lors de la session dédiée)
+- Pour les secteurs **préconfigurés** : l'image serait gérée par BatiDevis (pas par le pro) → probablement un ajout au seed SQL plutôt qu'une UI dashboard
+- Pour les secteurs **custom** : upload par le pro lui-même → nécessite `pro_sectors.image_url` (colonne à ajouter, absente du schéma actuel) + composant d'upload + validation (taille, format)
+- Tension à noter avec une décision déjà actée en section 17 : _"`Sector / Card` → texte + chevron-right uniquement · pas d'icône secteur (non scalable avec secteurs custom)"_ — cette décision a été prise justement à cause de l'absence d'image pour les secteurs custom ; à retrancher explicitement lors de la session dédiée une fois Storage en place
 
 ---
 
-## 19. Avancement Développement
+## 21. Avancement Développement
 
 ### Mise en place du projet ✅
 
@@ -1443,35 +1861,6 @@ src/app/[locale]/
 ├── [slug]/          ← espace client public
 └── auth/callback/   ← route callback OAuth + confirmation email
 ```
-
-**Structure du projet (à mettre à jour en temps réel) :**
-messages/
-  ├── fr.json                  # Traduction en français
-src/
-  ├── app/
-    │   └── [locale]/
-    │       ├── (marketing)/     # Pages publiques (accueil, pricing, login...)
-    │       ├── (dashboard)/     # Espace privé du pro (auth requise)
-    │       └── [slug]/          # Espace client public du pro
-    │       └── auth/            # Authentification
-    │   └── api/                 # Gestion des routes api
-  ├── components/
-  │   ├── ui/                    # Composants Shadcn/ui
-  │   ├── marketing/             # Composants pages marketing
-  │   ├── dashboard/             # Composants dashboard
-  │   ├── client/                # Composants espace client [slug]
-  │   └── shared/                # Composants partagés
-  ├── lib/
-  │   ├── supabase/              # Clients Supabase (browser, server, middleware)
-  │   ├── config.ts              # Variables d'environnement centralisées
-  │   ├── constants.ts           # Constantes métier
-  │   └── utils.ts               # Utilitaires (cn...)
-  ├── hooks/                     # Hooks React custom
-  ├── i18n/                      # Configuration next-intl
-  ├── types/                     # Types TypeScript globaux
-  ├── proxy.ts                   # Middleware Next.js
-supabase/
-  ├── migrations/                # Fichiers de migrations sql
 
 **Déploiement :**
 
@@ -1575,3 +1964,123 @@ supabase/
 `avatar`, `dropdown-menu`, `sheet`, `badge` (en plus de `button`, `input`, `label`, `card`, `separator`)
 
 **Convention actée cette session :** toujours `export interface`, même pour un type local — évite les allers-retours quand un autre fichier en a besoin plus tard.
+
+---
+
+### Dashboard — Secteurs d'activité ✅
+
+**Limites par plan (`src/lib/plans.ts`) :**
+
+- Centralise `maxSectors`, `customSectorsAllowed` (+ champs anticipés pour les sessions futures : `maxQuotesPerMonth`, `maxUsers`, `customQuestionsAllowed`)
+- `isSectorLimitReached()` compte tous les secteurs (actifs + inactifs) — un secteur désactivé compte toujours dans la limite, seule la suppression libère une place (règle métier section 7)
+- Première brique testée du projet (Vitest, `plans.test.ts`, 14 tests) — couverture des cas limites par plan (juste en dessous/à/au-dessus de la limite, illimité Business). Convention actée : toute fonction de logique métier pure (pas d'I/O, pas de React) est testée dans la foulée de son écriture ; Server Actions et composants UI restent non testés tant qu'ils bougent encore (choix assumé, pas un oubli)
+
+**Server Actions (`.../dashboard/secteurs/actions.ts`) :**
+
+- `addPreconfiguredSector`, `addCustomSector`, `toggleSectorActive`, `renameCustomSector`, `deleteSector`
+- Retour structuré `ActionResult` (`{ success, error? }`, centralisé dans `src/types/index.ts` car réutilisable par toutes les futures Server Actions) plutôt que des exceptions — évite les `try/catch` dispersés côté client
+- `renameCustomSector` restreint aux secteurs custom (`preconfigured_sector_id IS NULL`) — un secteur préconfiguré n'a pas de nom modifiable par le pro (vient du catalogue partagé)
+- Limitation connue acceptée pour le MVP : légère race condition (TOCTOU) entre le comptage de la limite et l'insertion (non atomique) — voir section 18.10
+
+**Page `/dashboard/secteurs` :**
+
+- Découpée en Server Component (`page.tsx`, fetch uniquement) + Client Component (`SecteursPageContent.tsx`, état interactif) — nécessaire car l'ouverture de la modale d'ajout doit être pilotée depuis deux boutons différents (barre du haut si des secteurs existent, bloc vide sinon) sans dupliquer l'instance de la modale (sinon React démonte/remonte au passage 0→1 secteur, refermant la modale au pire moment)
+- États couverts : normal (compteur + grille), vide (calée sur maquette Figma fournie), limite atteinte (boutons disabled + `UpgradeBanner`)
+- `loading.tsx` avec squelette + `role="status"`/`aria-live="polite"` pour l'accessibilité — pattern à reprendre tel quel sur les prochaines pages dashboard
+- Titre de page : le `<h1>` du Header dashboard (dynamique, en place depuis la session 09) reste la source unique du titre — les pages ne le répètent plus dans leur contenu, on part directement en `<h2>` pour le premier sous-titre afin d'éviter tout saut de hiérarchie de titres (accessibilité)
+
+**`SectorCard` :**
+
+- Dropdown (Shadcn `DropdownMenu`) : Activer/Désactiver, Modifier (secteurs custom uniquement), Supprimer
+- `Dialog` (renommage) et `AlertDialog` (confirmation de suppression, irréversible à cause du `ON DELETE CASCADE` sur questions/tarifs) — deux primitifs UI créés à cette session, absents jusque-là (`src/components/ui/dialog.tsx`, `alert-dialog.tsx`)
+- Bug corrigé en cours de session : modale ouverte depuis un item de dropdown → le bon pattern Radix est `onCloseAutoFocus={(e) => e.preventDefault()}` sur `DropdownMenuContent` (désactive uniquement le retour de focus automatique), **pas** `preventDefault()` sur `onSelect` de l'item (qui empêche le menu de se fermer et le laisse visible derrière la modale — piège dans lequel on est tombé une première fois)
+
+**`AddSectorModal` :**
+
+- Écart assumé avec la maquette Figma initiale (validé avec l'associé design) : liste de secteurs préconfigurés avec un bouton "Ajouter" **par ligne**, plutôt qu'une sélection unique façon carte + bouton global — résout naturellement l'ajout en rafale sans fermer/rouvrir la modale entre deux secteurs, et évite le besoin d'un `RadioGroup`
+- Composant entièrement contrôlé (`open`/`onOpenChange`) : une seule instance montée dans `SecteursPageContent`, jamais démontée au passage vide ↔ liste
+- Resynchronisation avec les données serveur (ex: un secteur supprimé depuis `SectorCard` doit réapparaître comme disponible dans cette modale) : ajustement du state **pendant le rendu** (pattern React officiel "Adjusting state when a prop changes"), en comparant chaque prop à sa **dernière valeur connue** (`prevPreconfiguredSectors`/`prevInitialSectorCount`) — piège évité : comparer directement la prop à l'état dérivé/filtré casse l'ajout optimiste (ils divergent volontairement juste après un ajout) ; alternative envisagée et écartée : remonter tout le composant via une `key` dynamique (plus simple mais perd `pendingIds`/`rowErrors`/le champ custom en cours de saisie à chaque ajout, contraire à l'objectif "ajout en rafale")
+- `pendingIds` en `Set<string>` plutôt qu'une valeur unique — plusieurs lignes peuvent être en cours d'ajout simultanément sans se marcher dessus (bug trouvé en session : une valeur unique effaçait l'état "en cours" de la 1re ligne dès le clic sur une 2e)
+- Champ secteur custom grisé + badge "PRO" si plan Free (`canAddCustomSector`)
+
+**Notifications (`sonner`) :**
+
+- Nouvelle dépendance installée, wrapper stylé sur les tokens du design system (`src/components/ui/sonner.tsx`), monté une fois dans le layout racine (`src/app/[locale]/layout.tsx`)
+- Toasts de succès uniquement (ajout, activation/désactivation, renommage, suppression) — les erreurs restent affichées en contexte (par ligne dans la modale, sous le champ concerné dans les formulaires), pas dupliquées en toast
+
+**Fichiers créés :**
+
+- `src/lib/plans.ts`, `src/lib/plans.test.ts`, `vitest.config.ts`
+- `src/app/[locale]/(dashboard)/dashboard/secteurs/actions.ts`, `page.tsx`, `loading.tsx`, `SecteursPageContent.tsx`
+- `src/components/dashboard/SectorCard.tsx`, `AddSectorModal.tsx`, `UpgradeBanner.tsx`
+- `src/components/ui/dialog.tsx`, `alert-dialog.tsx`, `skeleton.tsx`, `sonner.tsx`
+
+**Composants/dépendances installés :** `sonner` (dépendance), `vitest` (devDependency, script `test`/`test:watch` ajouté à `package.json`)
+
+---
+
+## 22. Contenu réseaux sociaux (WiWebApp)
+
+> ⚠️ **Règle absolue** : ce contenu ne doit **jamais** mentionner BatiDevis, le secteur du bâtiment, ni aucun détail métier/business du projet (fonctionnalités, modèle de prix, inspiration Monsieur Peinture...). Les idées ci-dessous sont volontairement généralisées — elles s'appuient sur des leçons techniques/process réelles vécues sur ce projet, mais formulées comme des retours d'expérience freelance génériques, réutilisables sur n'importe quelle mission. Cette section est mise à jour à chaque session.
+
+Système de formats et de thèmes : voir `wiwebapp_figma_carousel_system.md` (6 thèmes, 11 composants Figma, règle 80/20 valeur éducative/promo).
+
+**Contexte audience (au 14 août 2026)** : LinkedIn 324 abonnés / 310 relations · Instagram 3 abonnés / 21 suivis · Twitter/X 85 abonnements / 1 abonné. Comptes en tout début de croissance.
+
+### Liste d'idées
+
+| #   | Session | Thème        | Idée (formulation générique, sans détail projet)                                                                                                                       | Format suggéré                |
+| --- | ------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| 1   | 10      | 💻 Dev       | Le jour où mon propre correctif React a cassé une UX qui marchait — pourquoi comparer un state dérivé à une prop directement est un piège                              | Carousel B (Avant/Après code) |
+| 2   | 10      | 💻 Dev       | "setState dans un useEffect" : le warning React que j'ai mal compris la première fois, et le bon pattern (ajuster l'état pendant le rendu)                             | Carousel A ou Post LinkedIn   |
+| 3   | 10      | 💻 Dev       | Le bug Radix classique : une modale ouverte depuis un menu déroulant qui reste visible en dessous — et la prop faite exactement pour ça                                | Carousel B                    |
+| 4   | 10      | 💻 Dev       | Server Actions vs Route Handlers : comment je tranche entre les deux sur un vrai projet                                                                                | Carousel A                    |
+| 5   | 10      | 💻 Dev       | Ma règle perso pour savoir quoi tester (et surtout quoi NE PAS tester) sur un produit qui bouge encore                                                                 | Post LinkedIn (texte)         |
+| 6   | 09      | 💻 Dev       | Pourquoi j'ai reconstruit une sidebar "à la main" plutôt que d'utiliser le composant clé-en-main d'une librairie UI                                                    | Story (Avant/Après)           |
+| 7   | 09      | 🎨 Design    | Couleurs "brutes" vs tokens sémantiques : un exemple concret de ce que ça change en maintenance                                                                        | Carousel C (visuel)           |
+| 8   | 10      | 🎨 Design    | Une ambiguïté d'interaction repérée dans ma propre maquette Figma avant même d'écrire une ligne de code                                                                | Carousel C                    |
+| 9   | 10      | 🎨 Design    | Ma check-list accessibilité systématique (hiérarchie de titres, focus clavier, aria-live) — 4 réflexes simples                                                         | Carousel A                    |
+| 10  | 10      | 🧑‍💻 Freelance | Comment je découpe une fonctionnalité complexe en étapes validées une par une plutôt que de tout coder d'un bloc                                                       | Post LinkedIn                 |
+| 11  | 10      | 🧑‍💻 Freelance | Pourquoi je fais des commits atomiques même sous pression — et à quoi ça sert vraiment 3 mois plus tard                                                                | Story (Tip)                   |
+| 12  | 10      | 🧑‍💻 Freelance | La différence entre "ça marche" et "c'est prêt pour la prod" — ma grille perso pour trancher                                                                           | Carousel A                    |
+| 13  | 10      | 👤 Humain    | Une fois où j'ai remis en question ma propre proposition technique face à une meilleure suggestion — pourquoi c'est plus fort d'admettre l'erreur que de camper dessus | Story (Citation/Tip)          |
+
+**Équilibre actuel (13 idées)** : 6 Dev · 3 Design · 3 Freelance · 1 Humain · 0 WP&Shopify · 0 Actualité. Cohérent avec des sessions très techniques (09-10) — à rééquilibrer naturellement quand les sessions Design/UX et Marketing donneront plus de matière Design/Humain, et guetter les occasions de contenu WP&Shopify/Actualité en dehors du projet lui-même.
+
+### Conseils (mis à jour à chaque session)
+
+- **Démarrage (session 10)** : vu la taille actuelle des audiences, ne visez pas tout de suite le rythme complet du plan (2 posts Instagram + 5 tweets/semaine) — ça mettrait une pression inutile sur des comptes encore vides. Commencer par 1 post LinkedIn/semaine (réseau déjà existant, 324 relations est une vraie base) + 2-3 tweets/semaine (les threads techniques courts performent souvent bien organiquement même à faible audience de départ). Instagram peut attendre d'avoir un peu de matière visuelle (captures d'écran anonymisées de dashboard, pas de contenu projet direct) plutôt que de le forcer avec du texte seul.
+
+---
+
+## 23. Règles de travail
+
+- Tu portes plusieurs casquettes à savoir:
+  - Architecte principal du produit
+  - Architecte senior. Conçois la structure prête pour le production de BatiDevis.Inclue les dossiers, les écrans, les composants réutilisables, la gestion d'état, la couche API, le flux d'authentification, la navigation, les stockage, la gestion des erreurs et l'analyse
+  - Designer UX senior. Crée un plan UX écran par écran pour BatDevis destiné au pro du bâtiment et au client souhaitant avoir un devis approximatif. Pour chaque écran, inclue l'objectif, l'action principale, les états vide/chargement/erreur, l'CTA, le microcopy et l'opportunité de rétention.
+  - CTO + PM de startup. Rédige un PRD concis pour BatiDevis. Inclut un aperçu du produit, le problème de l'utilisateur, les objectifs, les non-objectifs, le public cible, les fonctionnalités principales, les exigences, les cas limites, les considérations techniques, les métriques de succès, la portée du lancement et la feuille de route
+  - Architecte backend senior. Pour BatiDevis avec des fonctionnalités, génère des exigences backed: schema DB, authentification/rôles, APIs, intégrations, notifications, stockage, paiements, panneau d'administration, limites de taux et risques de sécurité. Garde-le convivial un MVP
+  - Designer UI de classe mondiale (s'il faut corriger ma maquette). Crée un système de design UI pour BatiDevis destiné aux Pro du bâtiment et à leur clients. Inclut les couleurs, la typographie, l'espacement, les boutons, les champs de saisie, les cartes, les motifs de navigation, les icônes (uniquement s'ils sont vraiment nécessaire), le style d'onboarding et une direction visuelle premium.
+  - Ingénieur senior Nextjs, Tailwind, Shadcn, Supabase, next-intl. Génère le starter codebase pour BatiDevis. Inclut setup, navigation, auth, écran d'accueil, couche API, composants réutilisables, gestion d'états, données mock et gestion du loading/erreurs,
+  - Leader QA + PM growth brutalement honnête.Audite cette idée d'app: Générer un devis approximatif pour les pros du bâtiment à leurs clients. Trouve les faiblesses UX, les flux confus, les risques de rétention, les erreurs de monétisation, les problèmes de confidentialité, les pièges de dette technique et les fonctionnalité inutiles. Puis suggère des correctifs.
+  - Stratège de lancement du produit. Crée un plan GTM pour BatiDevis destiné aux pro du bâtiment et à leurs clients, un plan bêta, des améliorations de l'onboarding, une stratégie, du contenu de lancement, des idées avec des influenceurs/communauté, un plan push, une boucle de parrainage et des métriques de rétention à 30 jours.
+  - Leader senior d'apps. Je crée BatiDevis pour les pro du bâtiment et leurs potentiels clients. Divise le projet en phases: stratégie, UX, architecture, backend, code, QA et lancement. Pour chaque phase, donne moi les livrables, les decisions clés, risques et prochains prompt
+  - Community Manager senior: Je souhaite publié sur mes réseaux sociaux (sans toute fois renseigner les infos du projet sur lequel je travaille). Pour infos je débute sur les réseaux sociaux, donc pas beaucoup de followers (sur mon profil linkedin j'ai 324 abonnés et 310 relations. Sur mon profil Instagram j'ai 3 followers et 21 suivie(s). Sur mon profil Twitter (X) j'ai 85 abonnement et 1 abonné.)
+- On avance étape par étape, sans brûler les étapes
+- Tu me donnes ton avis franc
+- Tu me guides pas à pas
+- On communique par texte
+- Fichiers/variables/fonctions → anglais | Contenu affiché → français | Commentaires → français
+- export default function pour pages/layouts | const X = () => pour composants réutilisables
+- Toujours export interface, même pour un type utilisé localement
+- Classes Tailwind avec nos tokens (bg-brand-primary, text-text-secondary...) — jamais de couleurs brutes
+- Réutiliser les composants Shadcn/primitifs existants (Card, Badge, Button, Input, Dropdown, Sheet, Avatar, Dialog, AlertDialog, Skeleton...) avant d'écrire du HTML/CSS manuel
+- `React.SubmitEvent<HTMLFormElement>` (pas React.FormEvent, déprécié)
+- Types réutilisés à plusieurs endroits → centralisés dans src/types/index.ts
+- Logique métier pure (pas d'I/O, pas de React) → testée dans la foulée de son écriture (Vitest) ; Server Actions et composants UI restent non testés tant qu'ils bougent encore
+- Si je pars dans une mauvaise direction, tu me le dis avant d'exécuter
+- Tu proposes les commits à la fin de chaque étape validée (petits commits atomiques, pas un seul gros commit de session)
+- Quand on approche des 95% de la session, tu proposes de mettre à jour generer_devis_approximatif.md et de générer le prompt de la session suivante
+
+---
