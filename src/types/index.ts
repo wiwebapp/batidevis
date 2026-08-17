@@ -284,3 +284,32 @@ export interface RecentQuoteRow {
     preconfigured_sectors: { name: string } | null;
   } | null;
 }
+
+// ----------------------------------------------------------------------------
+// 11. Questions fusionnées (dashboard Questionnaires)
+//    - Vue unifiée d'une question préconfigurée (+ son override éventuel)
+//     et d'une question custom, pour affichage/tri/drag & drop dans une
+//     seule liste par secteur.
+// ----------------------------------------------------------------------------
+
+export type QuestionSource = 'preconfigured' | 'custom';
+
+export interface MergedQuestion {
+  id: string; // preconfigured_question_id ou pro_question_id selon la `source`
+  source: QuestionSource;
+  label: string;
+  type: QuestionType;
+  unit: string | null;
+  is_required: boolean;
+  position: number; // position effective (override si préconfigurée, sinon position propre)
+  is_hidden: boolean; // toujours false pour une question custom (pas de notion de masquage)
+}
+
+// Mise à jour de position à écrire en base après un drag & drop.
+// `source` indique la table cible : pro_question_overrides.position_override
+// (préconfigurée) ou pro_questions.position (custom)
+export interface ReorderUpdate {
+  id: string;
+  source: QuestionSource;
+  position: number;
+}
