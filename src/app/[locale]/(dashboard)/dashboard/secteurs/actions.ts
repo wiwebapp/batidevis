@@ -2,61 +2,19 @@
 'use server';
 
 import { canAddCustomSector, isSectorLimitReached } from '@/lib/plans';
-import { createClient } from '@/lib/supabase/server';
-import type { ActionResult, Plan } from '@/types';
-import { getLocale } from 'next-intl/server';
-import { revalidatePath } from 'next/cache';
+import { revalidateDashboardPage } from '@/lib/revalidate-dashboard';
+import { getAuthenticatedProfile } from '@/lib/supabase/authenticated-profile';
+import type { ActionResult } from '@/types';
 
 const MAX_CUSTOM_SECTOR_NAME_LENGTH = 100;
-
-/**
- * Récupère l'utilisateur connecté et son plan.
- * Centralisé ici pour éviter de dupliquer la vérification d'auth
- * dans chacune des actions ci-dessous
- */
-const getAuthenticatedProfile = async () => {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return {
-      supabase,
-      user: null,
-      plan: null,
-      message: 'Vous devez être connecté.',
-    };
-  }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('plan')
-    .eq('id', user.id)
-    .single();
-
-  return {
-    supabase,
-    user,
-    plan: (profile?.plan ?? 'free') as Plan,
-    message: null,
-  };
-};
-
-/**
- * Revalide la page secteurs après une mutation.
- * Le chemin doit inclure le préfixe de locale (ex: /fr/dashboard/secteurs)
- * pour que le cache Next.js soit correctement invalidé.
- */
-const revalidateSectorsPage = async () => {
-  const locale = await getLocale();
-  revalidatePath(`/${locale}/dashboard/secteurs`);
-};
 
 /**
  * Ajoute un secteur préconfiguré (Peinture, Maçonnerie...) à la liste du pro
  * Verifie la limite de plan avant insertion (règle métier : les secteurs
  * désactivés comptent aussi, donc on compte le total sans filtrer is_active)
+ * 
+ * @param preconfiguredSectorId: string
+ * @returns { success: boolean, error?: string }
  */
 export async function addPreconfiguredSector(
   preconfiguredSectorId: string,
@@ -102,12 +60,15 @@ export async function addPreconfiguredSector(
     return { success: false, error: "Erreur lors de l'ajout du secteur." };
   }
 
-  await revalidateSectorsPage();
+  await revalidateDashboardPage('secteurs');
   return { success: true };
 }
 
 /**
  * Ajoute un secteur personnalisé (réservé Pro/Business)
+ * 
+ * @param name: string
+ * @returns { success: boolean, error?: string }
  */
 export async function addCustomSector(name: string): Promise<ActionResult> {
   const { supabase, user, plan, message } = await getAuthenticatedProfile();
@@ -157,7 +118,7 @@ export async function addCustomSector(name: string): Promise<ActionResult> {
     return { success: false, error: "Erreur lors de l'ajout du secteur." };
   }
 
-  await revalidateSectorsPage();
+  await revalidateDashboardPage('secteurs');
   return { success: true };
 }
 
@@ -167,6 +128,9 @@ export async function addCustomSector(name: string): Promise<ActionResult> {
  *  - Un secteur désactivé n'apparaît plus sur la page client [slug]
  *  - Un secteur désactivé compte toujours dans la limite
  *    du plan — seule la suppression (deleteSector) libère une place
+ * 
+ * @param sectorId: string, isActive: boolean
+ * @returns { success: boolean, error?: string }
  */
 export async function toggleSectorActive(
   sectorId: string,
@@ -191,7 +155,7 @@ export async function toggleSectorActive(
     };
   }
 
-  await revalidateSectorsPage();
+  await revalidateDashboardPage('secteurs');
   return { success: true };
 }
 
@@ -240,7 +204,7 @@ export async function renameCustomSector(
     return { success: false, error: 'Erreur lors du renommage de ce secteur.' };
   }
 
-  await revalidateSectorsPage();
+  await revalidateDashboardPage('secteurs');
   return { success: true };
 }
 
@@ -250,7 +214,7 @@ export async function renameCustomSector(
  * libère une place dans la limite du plan.
  * Confirmation gérée côté client (modale).
  * @param sectorId: string
- * @returns { success: boolean }
+ * @returns { success: boolean, error?: string }
  */
 export async function deleteSector(sectorId: string): Promise<ActionResult> {
   const { supabase, user, message } = await getAuthenticatedProfile();
@@ -272,6 +236,6 @@ export async function deleteSector(sectorId: string): Promise<ActionResult> {
     };
   }
 
-  await revalidateSectorsPage();
+  await revalidateDashboardPage('secteurs');
   return { success: true };
 }

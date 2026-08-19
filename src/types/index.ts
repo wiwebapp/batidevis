@@ -1,9 +1,4 @@
 // src/types/index.ts
-// ============================================================================
-// BatiDevis — Types TypeScript
-// Miroir exact du schéma SQL (001_schema.sql). Convention : snake_case,
-// identique aux colonnes retournées par le client Supabase JS.
-// ============================================================================
 
 // ----------------------------------------------------------------------------
 // Unions / enums
@@ -312,4 +307,19 @@ export interface ReorderUpdate {
   id: string;
   source: QuestionSource;
   position: number;
+}
+
+// ----------------------------------------------------------------------------
+// 12. Input — création/édition d'une question custom 
+// ----------------------------------------------------------------------------
+export interface QuestionOptionInput {
+  label: string
+}
+
+export interface CustomQuestionInput {
+  label: string;
+  type: QuestionType;
+  unit: string | null;
+  is_required: boolean;
+  options?: QuestionOptionInput[] // requis seulement pour les types à choix
 }
