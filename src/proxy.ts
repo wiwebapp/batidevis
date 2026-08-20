@@ -1,4 +1,5 @@
 // src/proxy.ts (middleware next.js)
+
 import { type NextRequest } from 'next/server';
 import { updateSession } from '@/lib/supabase/middleware';
 import createMiddleware from 'next-intl/middleware';

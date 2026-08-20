@@ -40,6 +40,9 @@ export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
 /**
  * Nombre maximum de secteurs pour un plan donné.
  * Retourne `null` si illimité (plan Business)
+ * 
+ * @param plan - Le plan tarifaire du pro
+ * @returns Le nombre maximum de secteurs pour ce plan, ou `null` si illimité
  */
 export const getSectorLimit = (plan: Plan): number | null => {
   return PLAN_LIMITS[plan].maxSectors;
@@ -51,6 +54,10 @@ export const getSectorLimit = (plan: Plan): number | null => {
  *  - Un secteur désactivé compte toujours dans la limite
  *  - Seule la suppression libère une place. `currentCount` doit donc inclure tous
  *    tous les pro_sectors du pro (actifs ET inactifs), jamais un sous-ensemble filtré.
+ * 
+ * @param plan - Le plan tarifaire du pro
+ * @param currentCount - Le nombre actuel de secteurs du pro (actifs + inactifs)
+ * @returns true si la limite est atteinte, false sinon
  */
 export const isSectorLimitReached = (plan: Plan, currentCount: number,): boolean => {
   const limit = getSectorLimit(plan);
@@ -60,6 +67,9 @@ export const isSectorLimitReached = (plan: Plan, currentCount: number,): boolean
 /**
  * Un pro peut-il créer un secteur custom (hors liste préconfigurée)?
  * Réservé aux plans Pro et Business.
+ * 
+ * @param plan - Le plan tarifaire du pro
+ * @returns true si le pro peut créer un secteur custom, false sinon
  */
 export const canAddCustomSector = (plan: Plan): boolean => {
   return PLAN_LIMITS[plan].customSectorsAllowed;

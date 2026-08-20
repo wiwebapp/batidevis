@@ -1,10 +1,10 @@
 
 // src/lib/config.ts
+
 /**
  * Configuration centrale de l'application.
  * Toutes les variables d'environnement passent par ici.
  */
-
 const config = {
   env: {
     supabase: {

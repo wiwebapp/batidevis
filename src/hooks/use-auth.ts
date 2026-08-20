@@ -18,6 +18,9 @@ interface UseAuthReturn {
  * const { user, loading } = useAuth();
  * if (loading) return <Spinner />
  * if (!user) return <p>Non connecté</p>;
+ * 
+ * @returns Un objet contenant l'utilisateur connecté (ou null) et 
+ * un indicateur de chargement
  */
 export function useAuth(): UseAuthReturn {
   const [user, setUser] = useState<User | null>(null);

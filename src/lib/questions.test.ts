@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeReorderUpdates,
+  getQuestionTypeLabel,
   getVisibleQuestions,
   isDeletable,
   isEditable,
@@ -270,5 +271,21 @@ describe('isEditable / isDeletable', () => {
   it('une custom est éditable et supprimable', () => {
     expect(isEditable(custom)).toBe(true);
     expect(isDeletable(custom)).toBe(true);
+  });
+});
+
+describe('getQuestionTypeLabel', () => {
+  it('retourne le libellé français pour chaque type connu', () => {
+    expect(getQuestionTypeLabel('text')).toBe('Texte libre');
+    expect(getQuestionTypeLabel('number')).toBe('Nombre');
+    expect(getQuestionTypeLabel('single_choice')).toBe('Choix unique');
+    expect(getQuestionTypeLabel('multi_choice')).toBe('Choix multiple');
+    expect(getQuestionTypeLabel('single_visual')).toBe('Cartes visuelles (unique)');
+    expect(getQuestionTypeLabel('multi_visual')).toBe('Cartes visuelles (multiple)');
+    expect(getQuestionTypeLabel('counter')).toBe('Compteur');
+  });
+
+  it('retourne "Type inconnu" pour un type inconnu', () => {
+    expect(getQuestionTypeLabel('inconnu' as never)).toBe('Type inconnu');
   });
 });
