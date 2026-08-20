@@ -15,6 +15,11 @@ export default function QuestionnairesLoading() {
           <Skeleton key={index} className="h-14 w-full rounded-md" />
         ))}
       </div>
+      <div className="flex flex-1 flex-col gap-2">
+        {Array.from({ length: 5 }).map((_, index) => (
+          <Skeleton key={index} className="h-14 w-full rounded-md" />
+        ))}
+      </div>
     </div>
   );
 }
