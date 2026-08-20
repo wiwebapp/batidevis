@@ -9,7 +9,9 @@ import type {
   ProQuestionOverride,
   ProSectorListRow,
 } from '@/types';
-import { QuestionnairesEmptyState } from './QuestionnairesEmptyState';
+
+import { EmptyState } from '@/components/dashboard/shared/EmptyState';
+import { ListChecks } from 'lucide-react';
 import { QuestionnairesPageContent } from './QuestionnairesPageContent';
 
 interface QuestionnairesPageProps {
@@ -67,7 +69,17 @@ export default async function QuestionnairesPage({
     normalizeSectorRow,
   );
 
-  if (sectors.length === 0) return <QuestionnairesEmptyState />;
+  if (sectors.length === 0) {
+    return (
+      <EmptyState
+        icon={ListChecks}
+        title="Aucun secteur d'activité pour le moment"
+        description="Ajoutez d'abord un secteur d'activité pour pouvoir configurer son questionnaire."
+        ctaLabel="Ajouter un secteur"
+        ctaHref="/dashboard/secteurs"
+      />
+    );
+  }
 
   // Sécurité: si le sector param ne correspond à aucun secteur du pro
   // (id invalide, secteur d'un autre pro, secteur supprimé...), on retombe

@@ -1,4 +1,5 @@
-// src/app/[locale]/(dashboard)/dashboard/secteurs/actions.ts
+// src/lib/actions/sectors.ts
+
 'use server';
 
 import { canAddCustomSector, isSectorLimitReached } from '@/lib/plans';
@@ -12,7 +13,7 @@ const MAX_CUSTOM_SECTOR_NAME_LENGTH = 100;
  * Ajoute un secteur préconfiguré (Peinture, Maçonnerie...) à la liste du pro
  * Verifie la limite de plan avant insertion (règle métier : les secteurs
  * désactivés comptent aussi, donc on compte le total sans filtrer is_active)
- * 
+ *
  * @param preconfiguredSectorId: string
  * @returns { success: boolean, error?: string }
  */
@@ -66,7 +67,7 @@ export async function addPreconfiguredSector(
 
 /**
  * Ajoute un secteur personnalisé (réservé Pro/Business)
- * 
+ *
  * @param name: string
  * @returns { success: boolean, error?: string }
  */
@@ -128,7 +129,7 @@ export async function addCustomSector(name: string): Promise<ActionResult> {
  *  - Un secteur désactivé n'apparaît plus sur la page client [slug]
  *  - Un secteur désactivé compte toujours dans la limite
  *    du plan — seule la suppression (deleteSector) libère une place
- * 
+ *
  * @param sectorId: string, isActive: boolean
  * @returns { success: boolean, error?: string }
  */

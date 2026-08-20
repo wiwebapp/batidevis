@@ -1,4 +1,4 @@
-// src/app/[locale]/(dashboard)/dashboard/questionnaires/actions.ts
+// src/lib/actions/questionnaires.ts
 
 'use server';
 

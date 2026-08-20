@@ -1,8 +1,10 @@
 // src/app/[locale]/(dashboard)/dashboard/secteurs/SecteursPageContent.tsx
 'use client';
-import { AddSectorModal } from '@/components/dashboard/AddSectorModal';
-import { SectorCard } from '@/components/dashboard/SectorCard';
-import { UpgradeBanner } from '@/components/dashboard/UpgradeBanner';
+
+import { AddSectorModal } from '@/components/dashboard/sectors/AddSectorModal';
+import { SectorCard } from '@/components/dashboard/sectors/SectorCard';
+import { UpgradeBanner } from '@/components/dashboard/shared/UpgradeBanner';
+
 import { Button } from '@/components/ui/button';
 import { Plan, ProSectorListRow } from '@/types';
 import { LayoutGrid, Plus } from 'lucide-react';

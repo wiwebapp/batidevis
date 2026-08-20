@@ -1,10 +1,10 @@
-// src/components/dashboard/AddSectorModal.tsx
+// src/components/dashboard/sectors/AddSectorModal.tsx
 'use client';
 
 import {
   addCustomSector,
   addPreconfiguredSector,
-} from '@/app/[locale]/(dashboard)/dashboard/secteurs/actions';
+} from '@/lib/actions/sectors';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {

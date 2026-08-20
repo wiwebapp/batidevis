@@ -1,7 +1,7 @@
 // src/components/dashboard/UpgradeBanner.tsx
 
 import { Link } from '@/i18n/navigation';
-import { Button } from '../ui/button';
+import { Button } from '@/components/ui/button';
 
 export interface UpgradeBannerProps {
   title: string;

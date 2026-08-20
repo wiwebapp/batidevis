@@ -1,8 +1,8 @@
 // src/app/[locale]/(dashboard)/dashboard/questionnaires/QuestionnairesPageContent.tsx
 
 import type { MergedQuestion, ProSectorListRow } from '@/types';
-import { SectorsSidebar } from './SectorsSidebar';
 import { getQuestionTypeLabel } from './page';
+import { SectorsSidebar } from '@/components/dashboard/shared/SectorsSidebar';
 
 export interface QuestionnairesPageContentProps {
   sectors: ProSectorListRow[];

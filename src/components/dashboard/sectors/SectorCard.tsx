@@ -1,11 +1,11 @@
-// src/components/dashboard/SectorCard.tsx
+// src/components/dashboard/sectors/SectorCard.tsx
 'use client';
 
 import {
   deleteSector,
   renameCustomSector,
   toggleSectorActive,
-} from '@/app/[locale]/(dashboard)/dashboard/secteurs/actions';
+} from '@/lib/actions/sectors';
 import { ProSectorListRow } from '@/types';
 import { MoreVertical } from 'lucide-react';
 import React, { useState, useTransition } from 'react';
@@ -70,8 +70,7 @@ export const SectorCard = ({ sector, questionCount }: SectorCardProps) => {
         setError(result.error ?? 'Erreur lors de la mise à jour.');
         return;
       }
-      toast.success(`Secteur ${nextActive ? 'activé' : 'désactivé'}.`
-      );
+      toast.success(`Secteur ${nextActive ? 'activé' : 'désactivé'}.`);
     });
   };
 
@@ -123,7 +122,10 @@ export const SectorCard = ({ sector, questionCount }: SectorCardProps) => {
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onCloseAutoFocus={(e) => e.preventDefault()}>
+            <DropdownMenuContent
+              align="end"
+              onCloseAutoFocus={(e) => e.preventDefault()}
+            >
               <DropdownMenuItem onSelect={handleToggleActive}>
                 {sector.is_active ? 'Désactiver' : 'Activer'}
               </DropdownMenuItem>
@@ -198,7 +200,7 @@ export const SectorCard = ({ sector, questionCount }: SectorCardProps) => {
           </form>
         </DialogContent>
       </Dialog>
-      
+
       {/* Confirmation de suppression — irréversible, supprime aussi les 
       questions/tarifs de ce secteur (ON DELETE CASCADE) */}
       <AlertDialog open={isDeleteOpen} onOpenChange={setIsDeleteOpen}>

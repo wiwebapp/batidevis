@@ -1,15 +1,12 @@
 // src/app/[locale]/(dashboard)/dashboard/secteurs/page.tsx
 
 import { getSectorLimit, isSectorLimitReached } from '@/lib/plans';
-import { createClient } from '@/lib/supabase/server';
+import { getAuthenticatedProfile } from '@/lib/supabase/authenticated-profile';
 import { Plan, ProSectorListRow } from '@/types';
 import { SectorsPageContent } from './SectorsPageContent';
 
 export default async function SectorsPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { supabase, user } = await getAuthenticatedProfile();
 
   if (!user) return null;
 
