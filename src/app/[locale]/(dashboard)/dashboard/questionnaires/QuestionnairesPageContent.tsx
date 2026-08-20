@@ -1,8 +1,32 @@
 // src/app/[locale]/(dashboard)/dashboard/questionnaires/QuestionnairesPageContent.tsx
 
-import type { MergedQuestion, ProSectorListRow } from '@/types';
-import { getQuestionTypeLabel } from './page';
+'use client';
+
+import { QuestionRow } from '@/components/dashboard/questionnaires/QuestionRow';
 import { SectorsSidebar } from '@/components/dashboard/shared/SectorsSidebar';
+import { reorderQuestions } from '@/lib/actions/questionnaires';
+import {
+  computeReorderUpdates,
+  reorderQuestions as reorderQuestionsPure,
+} from '@/lib/questions';
+import type { MergedQuestion, ProSectorListRow } from '@/types';
+import {
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { useOptimistic, useTransition } from 'react';
+import { toast } from 'sonner';
 
 export interface QuestionnairesPageContentProps {
   sectors: ProSectorListRow[];
@@ -15,42 +39,96 @@ export const QuestionnairesPageContent = ({
   selectedSectorId,
   questions,
 }: QuestionnairesPageContentProps) => {
+  const [, startTransition] = useTransition();
+
+  // `questions` (props) reste la source de vérité serveur. optimisticQuestions
+  // s'aligne dessus automatiquement à chaque nouveau render — pas besoin de
+  // comparer/réinitialiser manuellement quand on change de secteur (la
+  // navigation via SectorsSidebar fait arriver un nouveau tableau `questions`
+  // ici, useOptimistic s'y recale tout seul).
+  const [optimisticQuestions, setOptimisticQuestions] = useOptimistic(
+    questions,
+    (_current, next: MergedQuestion[]) => next,
+  );
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = optimisticQuestions.findIndex((q) => q.id === active.id);
+    const newIndex = optimisticQuestions.findIndex((q) => q.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const newOrderIds = arrayMove(
+      optimisticQuestions.map((q) => q.id),
+      oldIndex,
+      newIndex,
+    );
+    const reordered = reorderQuestionsPure(optimisticQuestions, newOrderIds);
+    const updates = computeReorderUpdates(reordered);
+    if (updates.length === 0) return;
+
+    startTransition(async () => {
+      setOptimisticQuestions(
+        reordered.map((question, index) => ({ ...question, position: index })),
+      );
+
+      const result = await reorderQuestions(updates);
+      if (!result.success) {
+        toast.error(
+          result.error ?? 'Erreur lors de la réorganisation des questions.',
+        );
+        // Pas de rollback manuel nécessaire : la transition se termine,
+        // useOptimistic retombe sur `questions` (les vraies données serveur,
+        // inchangées puisque l'écriture a échoué).
+      }
+    });
+  };
+
+  const handleEdit = (question: MergedQuestion) => {
+    // TODO: at AddQuestionModal
+    console.log('edit', question);
+  };
+
   return (
     <div className="flex flex-col gap-6 sm:flex-row">
       <SectorsSidebar sectors={sectors} selectedSectorId={selectedSectorId} />
 
       <div className="flex-1">
-        {questions.length === 0 ? (
+        {optimisticQuestions.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border-default py-16 text-center">
             <p className="text-sm text-text-secondary">
               Aucune question pour ce secteur pour le moment.
             </p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-2">
-            {questions.map((question) => (
-              <li
-                key={question.id}
-                className="flex items-center justify-between rounded-md border border-border-default bg-background-card px-4 py-3"
-              >
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-medium text-text-primary">
-                    {question.label}
-                  </span>
-                  <span className="text-xs text-text-secondary">
-                    {getQuestionTypeLabel(question.type)}
-                    {question.is_required ? ' . Obligatoire' : ' . Optionnel'}
-                    {question.is_hidden ? ' . Masquée' : ''}
-                  </span>
-                </div>
-                <span className="rounded-full bg-background-subtle px-2 py-0.5 text-xs text-text-tertiary">
-                  {question.source === 'preconfigured'
-                    ? 'Préconfigurée'
-                    : 'Custom'}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={optimisticQuestions.map((q) => q.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <ul className="flex flex-col gap-2">
+                {optimisticQuestions.map((question) => (
+                  <QuestionRow
+                    key={question.id}
+                    question={question}
+                    onEdit={handleEdit}
+                  />
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
         )}
       </div>
     </div>
