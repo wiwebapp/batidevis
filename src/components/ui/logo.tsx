@@ -1,4 +1,5 @@
 // src/components/ui/logo.tsx
+
 import Link from 'next/link';
 
 export const Logo = () => {

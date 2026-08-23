@@ -1,4 +1,5 @@
 // src/components/ui/google-icon.tsx
+
 export const GoogleIcon = () => {
   return (
     <svg className="w-4 h-4" viewBox="0 0 24 24">

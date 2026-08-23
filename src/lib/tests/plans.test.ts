@@ -1,10 +1,11 @@
-// src/lib/plans.test.ts
+// src/lib//tests/plans.test.ts
+
 import { describe, expect, it } from 'vitest';
 import {
   canAddCustomSector,
   getSectorLimit,
   isSectorLimitReached,
-} from './plans';
+} from '@/lib/plans';
 
 describe('getSectorLimit', () => {
   it('retourne 1 pour le plan free', () => {

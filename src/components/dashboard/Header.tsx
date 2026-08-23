@@ -1,4 +1,5 @@
 // src/components/dashboard/Header.tsx
+
 'use client';
 
 import { usePathname, useRouter } from '@/i18n/navigation';
@@ -69,7 +70,7 @@ export const Header = ({ firstName, lastName, avatarUrl }: HeaderProps) => {
           </SheetContent>
         </Sheet>
 
-        <h1 className="h4">{getPageTitle(pathname)}</h1>
+        <h1 className="h3">{getPageTitle(pathname)}</h1>
       </div>
 
       <div className="flex items-center gap-4">

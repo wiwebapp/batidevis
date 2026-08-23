@@ -11,7 +11,7 @@ export default function SecteursLoading() {
         Chargement des secteurs d&apos;activité...
       </span>
 
-      <div className="flex items-center justify-center">
+      <div className="flex items-center justify-between">
         <Skeleton className="h-4 w-24" />
         <Skeleton className="h-9 w-44" />
       </div>

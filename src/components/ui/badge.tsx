@@ -1,4 +1,5 @@
 // src/components/ui/badge.tsx
+
 import { cva, type VariantProps } from 'class-variance-authority';
 import { Slot } from 'radix-ui';
 import * as React from 'react';
