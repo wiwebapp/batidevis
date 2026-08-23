@@ -2,13 +2,17 @@
 
 'use client';
 
+import { AddQuestionModal } from '@/components/dashboard/questionnaires/AddQuestionModal';
 import { QuestionRow } from '@/components/dashboard/questionnaires/QuestionRow';
 import { SectorsSidebar } from '@/components/dashboard/shared/SectorsSidebar';
+import { Button } from '@/components/ui/button';
 import { reorderQuestions } from '@/lib/actions/questionnaires';
+import { pluralize } from '@/lib/format';
 import {
   computeReorderUpdates,
   reorderQuestions as reorderQuestionsPure,
 } from '@/lib/questions';
+import { getSectorDisplayName } from '@/lib/sectors';
 import type { MergedQuestion, ProSectorListRow } from '@/types';
 import {
   closestCenter,
@@ -25,7 +29,8 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useOptimistic, useTransition } from 'react';
+import { Plus } from 'lucide-react';
+import { useOptimistic, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 export interface QuestionnairesPageContentProps {
@@ -39,6 +44,10 @@ export const QuestionnairesPageContent = ({
   selectedSectorId,
   questions,
 }: QuestionnairesPageContentProps) => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingQuestion, setEditingQuestion] = useState<MergedQuestion | null>(
+    null,
+  );
   const [, startTransition] = useTransition();
 
   // `questions` (props) reste la source de vérité serveur. optimisticQuestions
@@ -92,16 +101,44 @@ export const QuestionnairesPageContent = ({
     });
   };
 
-  const handleEdit = (question: MergedQuestion) => {
-    // TODO: at AddQuestionModal
-    console.log('edit', question);
+  const handleAddClick = () => {
+    setEditingQuestion(null);
+    setIsModalOpen(true);
   };
+
+  const handleEdit = (question: MergedQuestion) => {
+    setEditingQuestion(question);
+    setIsModalOpen(true);
+  };
+
+  const selectedSector = sectors.find(
+    (sector) => sector.id === selectedSectorId,
+  );
 
   return (
     <div className="flex flex-col gap-6 sm:flex-row">
       <SectorsSidebar sectors={sectors} selectedSectorId={selectedSectorId} />
 
-      <div className="flex-1">
+      <div className="flex-1 flex flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-1.5">
+            <h2 className="h4">
+              {pluralize(optimisticQuestions.length, 'Question')} -{' '}
+              {selectedSector
+                ? getSectorDisplayName(selectedSector)
+                : 'Secteur'}
+            </h2>
+            <p className="text-sm text-text-secondary">
+              {optimisticQuestions.length}{' '}
+              {pluralize(optimisticQuestions.length, 'question')}
+            </p>
+          </div>
+          <Button variant="primary" size="sm" onClick={handleAddClick}>
+            <Plus className="w-4 h-4" />
+            Ajouter une question
+          </Button>
+        </div>
+
         {optimisticQuestions.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border-default py-16 text-center">
             <p className="text-sm text-text-secondary">
@@ -110,6 +147,7 @@ export const QuestionnairesPageContent = ({
           </div>
         ) : (
           <DndContext
+            id="questionnaire-questions"
             sensors={sensors}
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}
@@ -131,6 +169,13 @@ export const QuestionnairesPageContent = ({
           </DndContext>
         )}
       </div>
+
+      <AddQuestionModal
+        open={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        proSectorId={selectedSectorId}
+        editingQuestion={editingQuestion}
+      />
     </div>
   );
 };
