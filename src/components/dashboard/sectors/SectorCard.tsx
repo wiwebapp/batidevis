@@ -6,6 +6,8 @@ import {
   renameCustomSector,
   toggleSectorActive,
 } from '@/lib/actions/sectors';
+import { pluralize } from '@/lib/format';
+import { getSectorDisplayName } from '@/lib/sectors';
 import { ProSectorListRow } from '@/types';
 import { MoreVertical } from 'lucide-react';
 import React, { useState, useTransition } from 'react';
@@ -46,10 +48,7 @@ export interface SectorCardProps {
 
 export const SectorCard = ({ sector, questionCount }: SectorCardProps) => {
   const isCustom = sector.preconfigured_sector_id === null;
-  const sectorName =
-    sector.custom_sector_name ??
-    sector.preconfigured_sectors?.name ??
-    'Secteur';
+  const sectorName = getSectorDisplayName(sector);
 
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -156,7 +155,7 @@ export const SectorCard = ({ sector, questionCount }: SectorCardProps) => {
         </div>
       </div>
       <p className="text-sm text-text-secondary">
-        {questionCount} question{questionCount > 1 ? 's' : ''}
+        {questionCount} {pluralize(questionCount, 'question')}
       </p>
       {error && <p className="text-sm text-status-error">{error}</p>}
       {/* Modale de renommage — secteurs custom uniquement */}

@@ -1,5 +1,6 @@
 // src/app/[locale]/(dashboard)/dashboard/secteurs/page.tsx
 
+import { formatCountLabel, pluralize } from '@/lib/format';
 import { getSectorLimit, isSectorLimitReached } from '@/lib/plans';
 import { getAuthenticatedProfile } from '@/lib/supabase/authenticated-profile';
 import { Plan, ProSectorListRow } from '@/types';
@@ -69,8 +70,8 @@ export default async function SectorsPage() {
 
   const counterLabel =
     sectorLimit === null
-      ? `${proSectors.length} secteur${proSectors.length > 1 ? 's' : ''}`
-      : `${proSectors.length} / ${sectorLimit} secteur${sectorLimit > 1 ? 's' : ''}`;
+      ? formatCountLabel(proSectors.length, 'secteur')
+      : `${proSectors.length} / ${sectorLimit} ${pluralize(sectorLimit, 'secteur')}`;
 
   return (
     <SectorsPageContent
