@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -23,12 +24,19 @@ import {
   deleteCustomQuestion,
   toggleQuestionHidden,
 } from '@/lib/actions/questionnaires';
-import { getQuestionTypeLabel } from '@/lib/questions';
+import { getQuestionSourceLabel, getQuestionTypeLabel } from '@/lib/questions';
 import { cn } from '@/lib/utils';
 import type { MergedQuestion } from '@/types';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, MoreVertical, Trash2 } from 'lucide-react';
+import {
+  Eye,
+  EyeClosed,
+  GripVertical,
+  MoreVertical,
+  Pencil,
+  Trash2,
+} from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
@@ -113,15 +121,15 @@ export const QuestionRow = ({ question, onEdit }: QuestionRowProps) => {
           {question.label}
         </span>
         <span className="text-xs text-text-secondary">
-          {getQuestionTypeLabel(question.type)}
+          <Badge variant="neutral">{getQuestionTypeLabel(question.type)}</Badge>
           {question.is_required ? ' . Obligatoire' : ' . Optionnel'}
           {question.is_hidden ? ' . Masquée' : ''}
         </span>
       </div>
 
-      <span className="rounded-full bg-background-subtle px-2 py-0.5 text-xs text-text-tertiary">
-        {question.source === 'preconfigured' ? 'Préconfigurée' : 'Custom'}
-      </span>
+      <Badge variant="neutral" className="text-text-tertiary">
+        {getQuestionSourceLabel(question.source)}
+      </Badge>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -140,11 +148,20 @@ export const QuestionRow = ({ question, onEdit }: QuestionRowProps) => {
         >
           {question.source === 'preconfigured' ? (
             <DropdownMenuItem onSelect={handleToggleHidden}>
-              {question.is_hidden ? 'Démasquer' : 'Masquer'}
+              {question.is_hidden ? (
+                <>
+                  <Eye className="w-4 h-4" /> Démasquer
+                </>
+              ) : (
+                <>
+                  <EyeClosed className="w-4 h-4" /> Masquer
+                </>
+              )}
             </DropdownMenuItem>
           ) : (
             <>
               <DropdownMenuItem onSelect={() => onEdit(question)}>
+                <Pencil className="w-4 h-4" />
                 Modifier
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -152,6 +169,7 @@ export const QuestionRow = ({ question, onEdit }: QuestionRowProps) => {
                 className="text-status-error focus:text-status-error"
               >
                 <Trash2 className="h-4 w-4" />
+                Supprimer
               </DropdownMenuItem>
             </>
           )}
