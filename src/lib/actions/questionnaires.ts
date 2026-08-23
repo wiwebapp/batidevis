@@ -2,27 +2,14 @@
 
 'use server';
 
-import { mergeAndSortQuestions } from '@/lib/questions';
+import { CHOICE_TYPES, mergeAndSortQuestions } from '@/lib/questions';
 import { revalidateDashboardPage } from '@/lib/revalidate-dashboard';
 import { getAuthenticatedProfile } from '@/lib/supabase/authenticated-profile';
-import {
-  ActionResult,
-  CustomQuestionInput,
-  QuestionType,
-  ReorderUpdate,
-} from '@/types';
+import { ActionResult, CustomQuestionInput, ReorderUpdate } from '@/types';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const MAX_LABEL_LENGTH = 200;
 const MIN_OPTIONS_REQUIRED = 2;
-
-// Types de questions qui nécessitent une liste d'options
-const CHOICE_TYPES: QuestionType[] = [
-  'single_choice',
-  'multi_choice',
-  'single_visual',
-  'multi_visual',
-];
 
 /**
  * Vérifie qu'on pro_sector appartient bien à l'utilisateur connecté.
@@ -453,4 +440,32 @@ export async function deleteCustomQuestion(
 
   await revalidateDashboardPage('questionnaires');
   return { success: true };
+}
+
+/**
+ * Récupère les options d'une question custom, pour pré-remplir le builder
+ * d'options en mode édition. Pas de mutation ici (simple lecture), mais on
+ * garde la vérification d'ownership par cohérence.
+ *
+ * @param questionId
+ * @returns Promise<{ id: string, label: string, image_url: string | null, position: number }[]>
+ */
+export async function getCustomQuestionOptions(questionId: string) {
+  const { supabase, user } = await getAuthenticatedProfile();
+  if (!user) return [];
+
+  const question = await verifyCustomQuestionOwnership(
+    supabase,
+    user.id,
+    questionId,
+  );
+  if (!question) return [];
+
+  const { data } = await supabase
+    .from('pro_question_options')
+    .select('*')
+    .eq('question_id', questionId)
+    .order('position', { ascending: true });
+
+  return data ?? [];
 }

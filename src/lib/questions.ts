@@ -5,6 +5,7 @@ import type {
   PreconfiguredQuestion,
   ProQuestion,
   ProQuestionOverride,
+  QuestionSource,
   QuestionType,
   ReorderUpdate,
 } from '@/types';
@@ -141,7 +142,7 @@ export const isDeletable = (question: MergedQuestion): boolean => question.sourc
  * dropdown de la modale). Centralisé ici pour rester la source unique,
  * réutilisée par QuestionRow et Add Question Modal.
  */
-const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   text: 'Texte libre',
   number: 'Nombre',
   single_choice: 'Choix unique',
@@ -156,4 +157,39 @@ const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
  * @param type - Le type de question 
  * @returns Le libellé français correspondant au type de question
  */
-export const getQuestionTypeLabel = (type: QuestionType): string => QUESTION_TYPE_LABELS[type] ?? 'Type inconnu';
+export const getQuestionTypeLabel = (type: QuestionType): string => QUESTION_TYPE_LABELS[type];
+
+/**
+ * Types de question nécessitant une liste d'options de réponse.
+ */
+export const CHOICE_TYPES: QuestionType[] = [
+  'single_choice',
+  'multi_choice',
+  'single_visual',
+  'multi_visual'
+]
+
+/**
+ * Vérifie si un type de question nécessite une liste d'options de réponse.
+ * @param type - Le type de question
+ * @returns true si le type de question nécessite une liste d'options, false sinon
+ */
+export const isChoiceType = (type: QuestionType): boolean => CHOICE_TYPES.includes(type);
+
+/**
+ * Libellés français affichés selon la provenance de la question.
+ * Les valeurs `preconfigured` et `custom` correspondent aux valeurs internes
+ * utilisées dans le code et en base de données.
+ */
+export const QUESTION_SOURCE_LABELS: Record<QuestionSource, string> = {
+  preconfigured: 'Standard',
+  custom: 'Personnalisée',
+};
+
+/**
+ * Retourne le libellé français correspondant à la provenance d'une question.
+ * @param source - La provenance interne de la question.
+ * @returns Le libellé français à afficher à l'utilisateur.
+ */
+export const getQuestionSourceLabel = (source: QuestionSource): string =>
+  QUESTION_SOURCE_LABELS[source];
