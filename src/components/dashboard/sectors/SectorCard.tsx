@@ -2,16 +2,6 @@
 'use client';
 
 import {
-  deleteSector,
-  renameCustomSector,
-  toggleSectorActive,
-} from '@/lib/actions/sectors';
-import { pluralize } from '@/lib/format';
-import { getSectorDisplayName } from '@/lib/sectors';
-import { ProSectorListRow } from '@/types';
-import { MoreVertical } from 'lucide-react';
-import React, { useState, useTransition } from 'react';
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -25,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -39,6 +30,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  deleteSector,
+  renameCustomSector,
+  toggleSectorActive,
+} from '@/lib/actions/sectors';
+import { pluralize } from '@/lib/format';
+import { getSectorDisplayName } from '@/lib/sectors';
+import { ProSectorListRow } from '@/types';
+import { MoreVertical } from 'lucide-react';
+import React, { useState, useTransition } from 'react';
 import { toast } from 'sonner';
 
 export interface SectorCardProps {
@@ -160,28 +161,33 @@ export const SectorCard = ({ sector, questionCount }: SectorCardProps) => {
       {error && <p className="text-sm text-status-error">{error}</p>}
       {/* Modale de renommage — secteurs custom uniquement */}
       <Dialog open={isRenameOpen} onOpenChange={setIsRenameOpen}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className="gap-0">
+          <DialogHeader className='gap-1.5'>
             <DialogTitle>Modifier le secteur</DialogTitle>
             <DialogDescription>
               Renommer ce secteur personnalisé.
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleRenameSubmit} className="mt-4 space-y-1.5">
-            <Label htmlFor={`sector-name-${sector.id}`}>Nom du secteur</Label>
-            <Input
-              id={`sector-name-${sector.id}`}
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
-              maxLength={100}
-              required
-              disabled={isPending}
-              autoFocus
-            />
-            {renameError && (
-              <p className="text-sm text-status-error">{renameError}</p>
-            )}
+          <form
+            onSubmit={handleRenameSubmit}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <DialogBody className="flex flex-col gap-1.5">
+              <Label htmlFor={`sector-name-${sector.id}`}>Nom du secteur</Label>
+              <Input
+                id={`sector-name-${sector.id}`}
+                value={nameInput}
+                onChange={(e) => setNameInput(e.target.value)}
+                maxLength={100}
+                required
+                disabled={isPending}
+                autoFocus
+              />
+              {renameError && (
+                <p className="text-sm text-status-error">{renameError}</p>
+              )}
+            </DialogBody>
 
             <DialogFooter>
               <Button

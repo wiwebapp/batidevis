@@ -25,7 +25,7 @@ export const AddQuestionModal = ({
   editingQuestion,
 }: AddQuestionModalProps) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="sm:max-w-lg">
+    <DialogContent className="sm:max-w-lg gap-0">
       <DialogHeader>
         <DialogTitle>
           {editingQuestion ? 'Modifier la question' : 'Ajouter une question'}

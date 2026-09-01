@@ -1,14 +1,11 @@
 // src/components/dashboard/sectors/AddSectorModal.tsx
 'use client';
 
-import {
-  addCustomSector,
-  addPreconfiguredSector,
-} from '@/lib/actions/sectors';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -17,6 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
+import { addCustomSector, addPreconfiguredSector } from '@/lib/actions/sectors';
 import { canAddCustomSector, isSectorLimitReached } from '@/lib/plans';
 import type { Plan } from '@/types';
 import React, { useState } from 'react';
@@ -127,12 +125,12 @@ export const AddSectorModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="gap-0">
         <DialogHeader>
           <DialogTitle>Ajouter un secteur</DialogTitle>
         </DialogHeader>
 
-        <div className="mt-4 flex flex-col gap-4">
+        <DialogBody className="flex flex-col gap-4">
           <div>
             <p className="text-sm font-medium text-text-secondary">
               Secteurs préconfigurés
@@ -229,7 +227,7 @@ export const AddSectorModal = ({
               Vous avez atteint la limite de secteurs de votre plan.
             </p>
           )}
-        </div>
+        </DialogBody>
 
         <DialogFooter>
           <Button

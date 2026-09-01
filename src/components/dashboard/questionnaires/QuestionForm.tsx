@@ -4,7 +4,7 @@
 
 import { TypeCard } from '@/components/dashboard/shared/TypeCard';
 import { Button } from '@/components/ui/button';
-import { DialogFooter } from '@/components/ui/dialog';
+import { DialogBody, DialogFooter } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -140,77 +140,89 @@ export const QuestionForm = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="question-label">Intitulé de la question</Label>
-        <Input
-          id="question-label"
-          value={label}
-          onChange={(event) => setLabel(event.target.value)}
-          placeholder="Ex : Quel est l'état de la toiture ?"
-          maxLength={200}
-          required
-          disabled={isSubmitting}
-          autoFocus
-        />
-      </div>
+    <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+      <DialogBody className="flex flex-col gap-4 py-4">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="question-label">Intitulé de la question</Label>
+          <Input
+            id="question-label"
+            value={label}
+            onChange={(event) => setLabel(event.target.value)}
+            placeholder="Ex : Quel est l'état de la toiture ?"
+            maxLength={200}
+            required
+            disabled={isSubmitting}
+            autoFocus
+          />
+        </div>
 
-      <div className="flex flex-col gap-1.5">
-        <Label>Type de réponse</Label>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {TYPE_ORDER.map((type) => (
-            <TypeCard
-              key={type}
-              icon={TYPE_ICONS[type]}
-              label={QUESTION_TYPE_LABELS[type]}
-              selected={selectedType === type}
-              onClick={() => setSelectedType(type)}
+        <div className="flex flex-col gap-1.5">
+          <div className="space-y-0.5">
+            <Label>Type de réponse</Label>
+            <span className="text-xs text-text-secondary">
+              Choisissez comment le client va répondre à cette question
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {TYPE_ORDER.map((type) => (
+              <TypeCard
+                key={type}
+                icon={TYPE_ICONS[type]}
+                label={QUESTION_TYPE_LABELS[type]}
+                selected={selectedType === type}
+                onClick={() => setSelectedType(type)}
+                disabled={isSubmitting}
+              />
+            ))}
+          </div>
+        </div>
+
+        {selectedType === 'number' && (
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="question-unit">Unité (optionnel)</Label>
+            <Input
+              id="question-unit"
+              value={unit}
+              onChange={(event) => setUnit(event.target.value)}
+              placeholder="Ex : m², heures..."
+              maxLength={20}
+              disabled={isSubmitting}
+            />
+          </div>
+        )}
+
+        {needsOptions &&
+          (isLoadingOptions ? (
+            <p className="text-sm text-text-tertiary">
+              Chargement des options...
+            </p>
+          ) : (
+            <OptionsBuilder
+              options={options}
+              onChange={setOptions}
               disabled={isSubmitting}
             />
           ))}
-        </div>
-      </div>
 
-      {selectedType === 'number' && (
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="question-unit">Unité (optionnel)</Label>
-          <Input
-            id="question-unit"
-            value={unit}
-            onChange={(event) => setUnit(event.target.value)}
-            placeholder="Ex : m², heures..."
-            maxLength={20}
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5">
+            <Label htmlFor="question-required" className="cursor-pointer">
+              Question obligatoire
+            </Label>
+            <span className="text-xs text-text-secondary">
+              Le client doit répondre pour continuer
+            </span>
+          </div>
+          <Switch
+            id="question-required"
+            checked={isRequired}
+            onCheckedChange={setIsRequired}
             disabled={isSubmitting}
           />
         </div>
-      )}
 
-      {needsOptions &&
-        (isLoadingOptions ? (
-          <p className="text-sm text-text-tertiary">
-            Chargement des options...
-          </p>
-        ) : (
-          <OptionsBuilder
-            options={options}
-            onChange={setOptions}
-            disabled={isSubmitting}
-          />
-        ))}
-
-      <div className="flex items-center justify-between rounded-md border border-border-default px-3 py-2">
-        <Label htmlFor="question-required" className="cursor-pointer">
-          Obligatoire
-        </Label>
-        <Switch
-          id="question-required"
-          checked={isRequired}
-          onCheckedChange={setIsRequired}
-          disabled={isSubmitting}
-        />
-      </div>
-
-      {error && <p className="text-sm text-status-error">{error}</p>}
+        {error && <p className="text-sm text-status-error">{error}</p>}
+      </DialogBody>
 
       <DialogFooter>
         <Button
