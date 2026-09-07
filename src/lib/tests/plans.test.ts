@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  canAddCustomQuestion,
   canAddCustomSector,
   getSectorLimit,
   isSectorLimitReached,
@@ -78,5 +79,19 @@ describe('canAddCustomSector', () => {
 
   it('plan business : true', () => {
     expect(canAddCustomSector('business')).toBe(true);
+  });
+});
+
+describe('canAddCustomQuestion', () => {
+  it('plan free : false (questions custom non autorisées)', () => {
+    expect(canAddCustomQuestion('free')).toBe(false);
+  });
+
+  it('plan pro : true', () => {
+    expect(canAddCustomQuestion('pro')).toBe(true);
+  });
+
+  it('plan business : true', () => {
+    expect(canAddCustomQuestion('business')).toBe(true);
   });
 });

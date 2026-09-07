@@ -88,11 +88,16 @@ export const QuestionForm = ({
     if (!isEditing || !isChoiceType(editingQuestion.type)) return;
 
     let cancelled = false;
-    getCustomQuestionOptions(editingQuestion.id).then((fetchedOptions) => {
+    getCustomQuestionOptions(editingQuestion.id).then((result) => {
       if (cancelled) return;
+      if (!result.success) {
+        setError(result.error);
+        setIsLoadingOptions(false);
+        return;
+      }
       setOptions(
-        fetchedOptions.length > 0
-          ? fetchedOptions.map((option) => ({
+        result.options.length > 0
+          ? result.options.map((option) => ({
               key: option.id,
               label: option.label,
             }))
@@ -233,7 +238,13 @@ export const QuestionForm = ({
         >
           Annuler
         </Button>
-        <Button type="submit" variant="primary" disabled={isSubmitting}>
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={
+            isSubmitting || (needsOptions && error !== null && isEditing)
+          }
+        >
           {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
         </Button>
       </DialogFooter>

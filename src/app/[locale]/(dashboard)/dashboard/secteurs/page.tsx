@@ -2,8 +2,15 @@
 
 import { formatCountLabel, pluralize } from '@/lib/format';
 import { getSectorLimit, isSectorLimitReached } from '@/lib/plans';
+import { getVisibleQuestions, mergeAndSortQuestions } from '@/lib/questions';
 import { getAuthenticatedProfile } from '@/lib/supabase/authenticated-profile';
-import { Plan, ProSectorListRow } from '@/types';
+import type {
+  Plan,
+  PreconfiguredQuestion,
+  ProQuestion,
+  ProQuestionOverride,
+  ProSectorListRow,
+} from '@/types';
 import { SectorsPageContent } from './SectorsPageContent';
 
 export default async function SectorsPage() {
@@ -34,6 +41,13 @@ export default async function SectorsPage() {
   const plan = (profile?.plan ?? 'free') as Plan;
   const proSectors = (proSectorsRaw ?? []) as unknown as ProSectorListRow[];
   const sectorIds = proSectors.map((sector) => sector.id);
+  const preconfiguredSectorIds = [
+    ...new Set(
+      proSectors
+        .map((sector) => sector.preconfigured_sector_id)
+        .filter((id): id is string => id !== null),
+    ),
+  ];
 
   // Secteurs préconfigurés que le pro n'a pas encore ajoutés — seuls ceux-là
   // sont proposés dans la modale d'ajout
@@ -46,18 +60,45 @@ export default async function SectorsPage() {
     (sector) => !addedPreconfiguredIds.has(sector.id),
   );
 
-  // Nombre de questions par secteur, pour l'affichage sur chaque carte
-  const { data: questionsRaw } = sectorIds.length
-    ? await supabase
-        .from('pro_questions')
-        .select('pro_sector_id')
-        .in('pro_sector_id', sectorIds)
-    : { data: [] };
+  const [
+    { data: allPreconfiguredQuestions },
+    { data: allOverrides },
+    { data: allCustomQuestions },
+  ] = await Promise.all([
+    preconfiguredSectorIds.length
+      ? supabase
+          .from('preconfigured_questions')
+          .select('*')
+          .in('preconfigured_sector_id', preconfiguredSectorIds)
+      : Promise.resolve({ data: [] as PreconfiguredQuestion[] }),
+    supabase
+      .from('pro_question_overrides')
+      .select('*')
+      .eq('profile_id', user.id),
+    sectorIds.length
+      ? supabase
+          .from('pro_questions')
+          .select('*')
+          .in('pro_sector_id', sectorIds)
+      : Promise.resolve({ data: [] as ProQuestion[] }),
+  ]);
 
   const questionCountBySector: Record<string, number> = {};
-  for (const question of questionsRaw ?? []) {
-    questionCountBySector[question.pro_sector_id] =
-      (questionCountBySector[question.pro_sector_id] ?? 0) + 1;
+  for (const sector of proSectors) {
+    const preconfiguredForSector = (allPreconfiguredQuestions ?? []).filter(
+      (q) => q.preconfigured_sector_id === sector.preconfigured_sector_id,
+    );
+    const customForSector = (allCustomQuestions ?? []).filter(
+      (q) => q.pro_sector_id === sector.id,
+    );
+    const merged = mergeAndSortQuestions(
+      preconfiguredForSector,
+      (allOverrides ?? []) as ProQuestionOverride[],
+      customForSector,
+    );
+
+    // On ne compte que les questions visibles pour le pro, pas celles qui sont masquées.
+    questionCountBySector[sector.id] = getVisibleQuestions(merged).length;
   }
 
   const sectorLimit = getSectorLimit(plan);

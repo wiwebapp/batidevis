@@ -2,10 +2,16 @@
 
 'use server';
 
+import { canAddCustomQuestion } from '@/lib/plans';
 import { CHOICE_TYPES, mergeAndSortQuestions } from '@/lib/questions';
 import { revalidateDashboardPage } from '@/lib/revalidate-dashboard';
 import { getAuthenticatedProfile } from '@/lib/supabase/authenticated-profile';
-import { ActionResult, CustomQuestionInput, ReorderUpdate } from '@/types';
+import {
+  ActionResult,
+  CustomQuestionInput,
+  ProQuestionOption,
+  ReorderUpdate,
+} from '@/types';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const MAX_LABEL_LENGTH = 200;
@@ -255,6 +261,14 @@ export async function addCustomQuestion(
   const { supabase, user, plan, message } = await getAuthenticatedProfile();
   if (!user || !plan) return { success: false, error: message };
 
+  if (!canAddCustomQuestion(plan)) {
+    return {
+      success: false,
+      error:
+        'Les questions personnalisées sont réservées aux plans Pro et Business.',
+    };
+  }
+
   const validationError = validateQuestionInput(input);
   if (validationError) return { success: false, error: validationError };
 
@@ -448,24 +462,34 @@ export async function deleteCustomQuestion(
  * garde la vérification d'ownership par cohérence.
  *
  * @param questionId
- * @returns Promise<{ id: string, label: string, image_url: string | null, position: number }[]>
+ * @returns { success: boolean, options?: ProQuestionOption[], error?: string }
  */
-export async function getCustomQuestionOptions(questionId: string) {
+export async function getCustomQuestionOptions(
+  questionId: string,
+): Promise<
+  | { success: true; options: ProQuestionOption[] }
+  | { success: false; error: string }
+> {
   const { supabase, user } = await getAuthenticatedProfile();
-  if (!user) return [];
+  if (!user) return { success: false, error: 'Vous devez être connecté.' };
 
   const question = await verifyCustomQuestionOwnership(
     supabase,
     user.id,
     questionId,
   );
-  if (!question) return [];
+  if (!question) return { success: false, error: 'Question introuvable.' };
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('pro_question_options')
     .select('*')
     .eq('question_id', questionId)
     .order('position', { ascending: true });
 
-  return data ?? [];
+  if (error) {
+    console.error('[getCustomQuestionOptions]', error);
+    return { success: false, error: 'Erreur lors du chargement des options.' };
+  }
+
+  return { success: true, options: data ?? [] };
 }
