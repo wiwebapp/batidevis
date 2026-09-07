@@ -5,15 +5,17 @@
 import { AddQuestionModal } from '@/components/dashboard/questionnaires/AddQuestionModal';
 import { QuestionRow } from '@/components/dashboard/questionnaires/QuestionRow';
 import { SectorsSidebar } from '@/components/dashboard/shared/SectorsSidebar';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { reorderQuestions } from '@/lib/actions/questionnaires';
 import { pluralize } from '@/lib/format';
+import { canAddCustomQuestion } from '@/lib/plans';
 import {
   computeReorderUpdates,
   reorderQuestions as reorderQuestionsPure,
 } from '@/lib/questions';
 import { getSectorDisplayName } from '@/lib/sectors';
-import type { MergedQuestion, ProSectorListRow } from '@/types';
+import type { MergedQuestion, Plan, ProSectorListRow } from '@/types';
 import {
   closestCenter,
   DndContext,
@@ -37,12 +39,14 @@ export interface QuestionnairesPageContentProps {
   sectors: ProSectorListRow[];
   selectedSectorId: string;
   questions: MergedQuestion[];
+  plan: Plan;
 }
 
 export const QuestionnairesPageContent = ({
   sectors,
   selectedSectorId,
   questions,
+  plan,
 }: QuestionnairesPageContentProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingQuestion, setEditingQuestion] = useState<MergedQuestion | null>(
@@ -101,7 +105,10 @@ export const QuestionnairesPageContent = ({
     });
   };
 
+  const canAdd = canAddCustomQuestion(plan);
+
   const handleAddClick = () => {
+    if(!canAdd) return;
     setEditingQuestion(null);
     setIsModalOpen(true);
   };
@@ -133,10 +140,19 @@ export const QuestionnairesPageContent = ({
               {pluralize(optimisticQuestions.length, 'question')}
             </p>
           </div>
-          <Button variant="primary" size="sm" onClick={handleAddClick}>
-            <Plus className="w-4 h-4" />
-            Ajouter une question
-          </Button>
+          <div className="flex items-center gap-2">
+            {!canAdd && <Badge variant="neutral">PRO</Badge>}
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleAddClick}
+              disabled={!canAdd}
+              title={!canAdd ? 'Réservé aux plans Pro et Business' : undefined}
+            >
+              <Plus className="h-4 w-4" />
+              Ajouter une question
+            </Button>
+          </div>
         </div>
 
         {optimisticQuestions.length === 0 ? (

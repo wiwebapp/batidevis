@@ -49,7 +49,7 @@ const normalizeSectorRow = (row: RawProSectorRow): ProSectorListRow => ({
 export default async function QuestionnairesPage({
   searchParams,
 }: QuestionnairesPageProps) {
-  const { supabase, user } = await getAuthenticatedProfile();
+  const { supabase, user, plan } = await getAuthenticatedProfile();
   if (!user) {
     redirect({ href: '/login', locale: 'fr' });
     return null;
@@ -131,6 +131,7 @@ export default async function QuestionnairesPage({
       sectors={sectors}
       selectedSectorId={selectedSectorId}
       questions={mergedQuestions}
+      plan={plan}
     />
   );
 }
