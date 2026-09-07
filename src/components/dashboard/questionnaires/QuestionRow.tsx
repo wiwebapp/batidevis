@@ -184,8 +184,9 @@ export const QuestionRow = ({ question, onEdit }: QuestionRowProps) => {
           <AlertDialogHeader>
             <AlertDialogTitle>Supprimer cette question ?</AlertDialogTitle>
             <AlertDialogDescription>
-              Cette action est irréversible. La question &quot; {question.label}{' '}
-              &quot; et ses options seront définitivement supprimées.
+              Cette action est irréversible. La question <span className="font-semibold">&quot;
+               {question.label}&quot;</span>  et ses
+              options seront définitivement supprimées.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
