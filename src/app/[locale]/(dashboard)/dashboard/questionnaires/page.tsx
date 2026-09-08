@@ -1,7 +1,7 @@
 // src/app/[locale]/(dashboard)/dashboard/questionnaires/page.tsx
 
 import { redirect } from '@/i18n/navigation';
-import { getQuestionTypeLabel, mergeAndSortQuestions } from '@/lib/questions';
+import { mergeAndSortQuestions } from '@/lib/questions';
 import { getAuthenticatedProfile } from '@/lib/supabase/authenticated-profile';
 import type {
   PreconfiguredQuestion,
@@ -135,7 +135,3 @@ export default async function QuestionnairesPage({
     />
   );
 }
-
-// Réexporté ici pour que QuestionRow puisse afficher le badge
-// de type sans redéfinir le mapping
-export { getQuestionTypeLabel };
