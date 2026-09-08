@@ -435,8 +435,9 @@ Titre de la page · Notifications · Avatar (profil, déconnexion)
 
 ```markdown
 · Intitulé de la question (Input)
-· Type de réponse (6 cartes Type / Card) :
-Texte libre · Nombre · Choix unique · Choix multiple · Cartes visuelles · Compteur
+· Type de réponse (7 cartes Type / Card) :
+Texte libre · Nombre · Choix unique · Choix multiple ·
+Cartes visuelles (choix unique) · Cartes visuelles (choix multiple) · Compteur
 · Obligatoire ? (Toggle on/off)
 · Footer : Annuler · Ajouter la question
 ```
@@ -1131,10 +1132,11 @@ C’est cette logique qui permet d’avoir un workflow propre et maintenable sur
 - 🔐 Authentification & Multi-tenant — 🟢 Terminé ⚫ Technique _(rattrapage : déjà terminé depuis la session 08)_
 - 🗄️ Base de données & Layout Dashboard — 🟢 Terminé ⚫ Technique _(rattrapage : déjà terminé depuis la session 09)_
 - 🗂️ Dashboard — Secteurs d'activité — 🟢 Terminé ⚫ Technique 🟣 Design _(session 10 : CRUD complet — Server Actions, page avec états vide/limite, SectorCard avec activer/désactiver/modifier/supprimer, AddSectorModal, toasts de confirmation)_
+- 🗂️ Dashboard — Questionnaires — 🟢 Terminé ⚫ Technique 🟣 Design _(session 11 : navigation par secteurs via URL, fusion questions préconfigurées/custom avec masquage/réordonnancement sans duplication, drag & drop dnd-kit, CRUD questions custom avec builder d'options, garde-fou plan Free, refactor structurel Server Actions/composants, correction du compteur de questions sur SectorCard)_
 
 **📋 Backlog**  
 
-- 📋 Dashboard — Questionnaires & Tarifs — ⚫ Technique 🟣 Design
+- 💰 Dashboard — Tarifs — ⚫ Technique 🟣 Design _(scindée de l'ancienne carte "Questionnaires & Tarifs" — configuration des prix par réponse fixe/m²/coefficient, résumé fourchette min-max)_
 - 🎨 Dashboard — Apparence — ⚫ Technique 🟣 Design
 - 🔗 Dashboard — Intégration — ⚫ Technique 🟣 Design
 - 👤 Page client — Tunnel de devis — ⚫ Technique 🟣 Design
@@ -1148,6 +1150,7 @@ C’est cette logique qui permet d’avoir un workflow propre et maintenable sur
 
 - 💡 Idées futures — 💛 Idées futures
 - 🖼️ Images des secteurs (préconfigurés et custom) — 💛 Idées futures ⚫ Technique 🟣 Design _(session dédiée, voir section 18.11)_
+- 🔢 Limite du nombre de questions par secteur — 💛 Idées futures ⚫ Technique _(session 11 : pas de limite technique aujourd'hui, seul le droit d'ajouter des questions custom est vérifié (Pro/Business) ; si un abus réel est constaté après le lancement, ajouter `maxQuestionsPerSector` dans `plans.ts` sur le modèle exact de `maxSectors`/`isSectorLimitReached`, en ne comptant que les questions custom)_
 
 **Règles métier :**
 
@@ -1816,6 +1819,12 @@ Frame Dropdown/default
 - Pour les secteurs **custom** : upload par le pro lui-même → nécessite `pro_sectors.image_url` (colonne à ajouter, absente du schéma actuel) + composant d'upload + validation (taille, format)
 - Tension à noter avec une décision déjà actée en section 17 : _"`Sector / Card` → texte + chevron-right uniquement · pas d'icône secteur (non scalable avec secteurs custom)"_ — cette décision a été prise justement à cause de l'absence d'image pour les secteurs custom ; à retrancher explicitement lors de la session dédiée une fois Storage en place
 
+### 20.12 Questionnaires (session 11)
+
+- `reorderQuestions` (Server Action) ne vérifie l'ownership que pour les questions **custom** — aucune vérification qu'un `preconfigured_question_id` envoyé correspond bien à un secteur activé par ce pro. Impact limité (pas de fuite de données, au pire un override orphelin en base si l'appel API est bidouillé directement) — accepté pour le MVP, même logique que la race condition TOCTOU des secteurs (section 20.10)
+- Cartes visuelles (choix unique/multiple) : type sélectionnable dans la modale, mais aucun upload d'image tant que la session Storage dédiée (18.11) n'est pas faite — `image_url` reste `null`, un placeholder icône est affiché à la place côté dashboard ET côté client final `[slug]/questionnaire/`
+- Limite du nombre de questions par secteur : pas de limite technique aujourd'hui, voir carte Trello dédiée (section 16, Idées futures) pour l'approche recommandée si un abus réel est constaté
+
 ---
 
 ## 21. Avancement Développement
@@ -2019,6 +2028,80 @@ src/app/[locale]/
 
 ---
 
+### Dashboard — Questionnaires ✅
+
+**Fusion questions préconfigurées + custom (`src/lib/questions.ts`) :**
+
+- `mergeAndSortQuestions`, `getVisibleQuestions`, `reorderQuestions` (pure), `computeReorderUpdates`, `isEditable`/`isDeletable`, `isChoiceType`, `getQuestionTypeLabel`, `getQuestionSourceLabel` — toutes testées (Vitest, `src/lib/tests/questions.test.ts`)
+- Position effective d'une question préconfigurée = `position_override` (si présent) sinon `position` de base — permet un réordonnancement par pro sans dupliquer la question
+- Une question préconfigurée n'est **jamais** éditée ni supprimée par le pro — seuls le masquage et le réordonnancement sont permis (`pro_question_overrides`), cohérent avec le principe déjà établi pour les secteurs préconfigurés (le contenu du catalogue reste partagé entre tous les pros)
+
+**Server Actions (`src/lib/actions/questionnaires.ts`) :**
+
+- `toggleQuestionHidden`, `reorderQuestions`, `addCustomQuestion`, `updateCustomQuestion`, `deleteCustomQuestion`, `getCustomQuestionOptions`
+- `addCustomQuestion` vérifie `canAddCustomQuestion(plan)` avant insertion (défense en profondeur — aucun bouton n'y mène côté UI pour un pro Free, mais protège contre un appel direct de la Server Action)
+- Position d'une nouvelle question custom calculée sur la liste **fusionnée** (préconfigurées + custom), pas seulement les custom — pour qu'elle apparaisse bien en dernier visuellement dès sa création
+- Remplacement intégral des options à l'édition (delete + insert plutôt qu'un diff fin) — accepté pour le MVP tant qu'aucun devis n'existe encore ; à revoir si un devis référence une option modifiée après coup (les FK `quote_answer_options` sont en `ON DELETE SET NULL`, donc pas de crash mais une option "orpheline" affichée)
+- `getCustomQuestionOptions` retourne un résultat structuré (`{success, options}` ou `{success: false, error}`) plutôt qu'un simple tableau — permet à `QuestionForm` de distinguer "aucune option" (légitime) d'un échec de chargement (bloque alors la sauvegarde pour ne pas écraser les vraies options par erreur)
+
+**Refactor structurel décidé en session (impacte tout le projet, pas que Questionnaires) :**
+
+- Server Actions déplacées de `app/.../secteurs/actions.ts` vers `src/lib/actions/{sectors,questionnaires}.ts` — un fichier `'use server'` ne peut exporter que des fonctions async, incompatible avec des composants déplacés hors du dossier de route qui ont besoin d'importer des constantes (ex: `CHOICE_TYPES`)
+- Composants applicatifs réorganisés dans `src/components/dashboard/`, par sous-dossier de feature en anglais : `sectors/`, `questionnaires/`, `shared/` (composants réutilisés par 2+ features : `EmptyState`, `SectorsSidebar`, `TypeCard`, `UpgradeBanner`)
+- **Convention actée pour la suite du projet** : un composant va dans `components/dashboard/<feature>/` dès sa création, même mono-usage — pas de colocation dans `app/`. Le dossier de route (`app/.../<route>/`) ne contient que ce qui est structurel à Next.js : `page.tsx`, `loading.tsx`, et l'orchestrateur client `XxxPageContent.tsx`
+- Fichiers de test centralisés dans `src/lib/tests/` (pas co-localisés à côté du fichier source) — imports relatifs en `../` depuis ce dossier
+- Helpers transverses créés : `src/lib/sectors.ts` (`getSectorDisplayName`), `src/lib/format.ts` (`pluralize`, `formatCountLabel`, en plus de `formatCurrencyRange`/`formatDateShort` déjà existants)
+
+**Page `/dashboard/questionnaires` :**
+
+- Sélection de secteur via URL (`?sector=id`), pas de state client — permet navigation/partage de lien/retour navigateur sans re-fetch manuel ; fallback silencieux vers le premier secteur si l'id ne correspond à aucun secteur du pro
+- Sidebar affiche tous les secteurs, actifs **et** inactifs (badge "Inactif") — permet de préparer/corriger un questionnaire avant réactivation du secteur
+- Drag & drop via `dnd-kit` (`@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`) — choisi pour l'accessibilité clavier/tactile face à `@hello-pangea/dnd` et au HTML5 natif ; `id` fixe et déterministe passé à `DndContext` (`id="questionnaire-questions"`) pour éviter un mismatch d'hydratation SSR causé par le compteur interne non-déterministe de la librairie
+- `useOptimistic` (React 19) pour le réordonnancement — état optimiste qui se resynchronise automatiquement avec les props serveur (`questions`) à chaque nouveau render, sans comparaison manuelle de "dernière valeur connue" comme pour `AddSectorModal` en session 10 (plus simple, permis par la version de React déjà en place)
+- Bouton "Ajouter une question" désactivé (+ badge "PRO") si `!canAddCustomQuestion(plan)`, sur le même modèle que le champ secteur custom d'`AddSectorModal`
+
+**`QuestionForm` / `AddQuestionModal` :**
+
+- `AddQuestionModal` est un simple wrapper (`Dialog` + titre) ; `QuestionForm` est monté avec une **`key`** (`editingQuestion?.id ?? 'new'`) pour forcer un vrai remount à chaque ouverture — évite un `useEffect` de reset d'état ([anti-pattern React documenté :](https://react.dev/learn/you-might-not-need-an-effect)). L'état initial est calculé directement dans les initialiseurs `useState`, pas dans un effect
+- 7 types de réponse (cartes `TypeCard`, composant partagé avec la future modale Tarifs) : Texte libre, Nombre, Choix unique, Choix multiple, Cartes visuelles (choix unique), Cartes visuelles (choix multiple), Compteur
+- `OptionsBuilder` : liste d'options éditable sans drag & drop interne (décision session 11 — l'ordre de saisie fait foi, pas de réordonnancement pour un simple builder d'options texte) ; minimum 2 options valides pour sauvegarder
+- Chargement des options existantes en mode édition : un vrai `useEffect` de synchronisation serveur (cas légitime, pas un reset de state local), annulé proprement si le composant démonte avant la fin de la requête (`cancelled` flag)
+
+**`Dialog` (primitif partagé) — améliorations :**
+
+- Bug corrigé : contenu long (formulaire Cartes visuelles + plusieurs options) débordait du viewport sans scrollbar visible, rendant le bouton "Enregistrer" inatteignable — `DialogContent` n'avait ni `max-h-*` ni `overflow-y-auto`
+- Restructuration complète : `DialogContent` devient une colonne flex à hauteur plafonnée (`max-h-[85vh]`, `overflow-hidden`) ; nouveau sous-composant **`DialogBody`** porte le scroll (`flex-1 overflow-y-auto`) ; `DialogHeader` et `DialogFooter` passent en `shrink-0` avec bordure (`border-b`/`border-t`) pour rester visuellement fixes pendant le scroll du contenu
+- Aucun impact sur les modales courtes existantes (`AddSectorModal`, confirmations de renommage/suppression) qui n'utilisent pas `DialogBody` — leur contenu s'affiche normalement tant qu'il tient dans 85vh
+- `AlertDialogContent` non vérifié/non migré (contenus courts pour l'instant) — à revoir si son contenu s'allonge un jour
+
+**Vocabulaire UI :** badges "Préconfigurée"/"Custom" remplacés par **"Standard"/"Personnalisée"** dans `QuestionRow` — vocabulaire orienté pro du bâtiment plutôt que jargon technique interne. Les noms `preconfigured`/`custom` restent inchangés dans le code et le schéma (convention "fichiers/variables en anglais" déjà actée), seul le texte affiché change (`QUESTION_SOURCE_LABELS` dans `src/lib/questions.ts`)
+
+**Bugs corrigés en session :**
+
+- Typo `pro_questions_overrides` → `pro_question_overrides` dans `getNextQuestionPosition`
+- `onConflict` sans espace après la virgule (`'profile_id,preconfigured_question_id'`) — sinon PostgREST ne matche pas la contrainte unique
+- Icône `<Eye>` avec le texte "Démasquer" passé en enfant au lieu d'à côté — le texte disparaissait silencieusement à l'affichage
+- Compteur de questions sur `SectorCard` (`.../secteurs/page.tsx`) : ne comptait que les questions custom (`pro_questions`), oubli de conception datant de la session 10 (écrit avant l'existence de la logique de fusion) — corrigé pour compter les questions **visibles** (préconfigurées + custom, masquées exclues) via `mergeAndSortQuestions`/`getVisibleQuestions`
+- Erreur TypeScript sur la jointure `pro_sectors → preconfigured_sectors` (client Supabase non typé avec le générique `Database` — TS infère un tableau au lieu d'un objet unique pour une relation FK simple) — corrigée par normalisation explicite (`normalizeSectorRow`) ; chantier transverse identifié pour une session future : générer les types Supabase officiels (`supabase gen types typescript`) pour éliminer ce genre de cast dans tout le projet
+
+**Composants Shadcn installés cette session :** `switch`
+
+**Fichiers créés :**
+
+- `src/lib/questions.ts` (étendu), `src/lib/tests/questions.test.ts`
+- `src/lib/actions/sectors.ts`, `src/lib/actions/questionnaires.ts` (déplacés/créés)
+- `src/lib/sectors.ts`, `src/lib/tests/sectors.test.ts`
+- `src/lib/format.ts` (étendu), `src/lib/tests/format.test.ts`
+- `src/app/[locale]/(dashboard)/dashboard/questionnaires/page.tsx`, `loading.tsx`, `QuestionnairesPageContent.tsx`
+- `src/components/dashboard/questionnaires/QuestionRow.tsx`, `QuestionForm.tsx`, `AddQuestionModal.tsx`, `OptionsBuilder.tsx`
+- `src/components/dashboard/shared/EmptyState.tsx`, `SectorsSidebar.tsx`, `TypeCard.tsx`, `UpgradeBanner.tsx` (déplacé)
+- `src/components/dashboard/sectors/SectorCard.tsx`, `AddSectorModal.tsx` (déplacés)
+- `src/components/ui/switch.tsx`, `dialog.tsx` (restructuré : ajout `DialogBody`)
+
+**Composants/dépendances installés :** `@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`
+
+---
+
 ## 22. Contenu réseaux sociaux (WiWebApp)
 
 > ⚠️ **Règle absolue** : ce contenu ne doit **jamais** mentionner BatiDevis, le secteur du bâtiment, ni aucun détail métier/business du projet (fonctionnalités, modèle de prix, inspiration Monsieur Peinture...). Les idées ci-dessous sont volontairement généralisées — elles s'appuient sur des leçons techniques/process réelles vécues sur ce projet, mais formulées comme des retours d'expérience freelance génériques, réutilisables sur n'importe quelle mission. Cette section est mise à jour à chaque session.
@@ -2044,12 +2127,19 @@ Système de formats et de thèmes : voir `wiwebapp_figma_carousel_system.md` (6 
 | 11  | 10      | 🧑‍💻 Freelance | Pourquoi je fais des commits atomiques même sous pression — et à quoi ça sert vraiment 3 mois plus tard                                                                | Story (Tip)                   |
 | 12  | 10      | 🧑‍💻 Freelance | La différence entre "ça marche" et "c'est prêt pour la prod" — ma grille perso pour trancher                                                                           | Carousel A                    |
 | 13  | 10      | 👤 Humain    | Une fois où j'ai remis en question ma propre proposition technique face à une meilleure suggestion — pourquoi c'est plus fort d'admettre l'erreur que de camper dessus | Story (Citation/Tip)          |
+| 14  | 11      | 💻 Dev       | Le jour où j'ai découvert qu'un fichier de Server Actions ne peut exporter QUE des fonctions async — comment ça a changé l'organisation de tout mon code               | Carousel A                    |
+| 15  | 11      | 💻 Dev       | Un `useEffect` pour réinitialiser un formulaire à l'ouverture d'une modale : l'anti-pattern React que j'ai corrigé avec un simple remount via `key`                    | Carousel B (Avant/Après code) |
+| 16  | 11      | 💻 Dev       | Une erreur d'hydratation causée par une librairie tierce (un id auto-généré non déterministe côté serveur) — comment la repérer et la corriger en une ligne            | Carousel A                    |
+| 17  | 11      | 🎨 Design    | Un bug que je n'ai découvert qu'en testant avec du vrai contenu long : un bouton "Valider" invisible, littéralement hors écran                                         | Story (Avant/Après)           |
+| 18  | 11      | 🎨 Design    | Pourquoi j'ai remplacé des libellés techniques ("Custom", "Préconfiguré") par un vocabulaire pensé pour l'utilisateur final, pas pour les DEVs                         | Carousel C                    |
+| 19  | 11      | 🧑‍💻 Freelance | Une question honnête qu'on me pose parfois : "c'est une vraie bonne pratique ou juste ta préférence ?" — pourquoi je préfère toujours répondre franchement             | Story (Citation/Tip)          |
 
-**Équilibre actuel (13 idées)** : 6 Dev · 3 Design · 3 Freelance · 1 Humain · 0 WP&Shopify · 0 Actualité. Cohérent avec des sessions très techniques (09-10) — à rééquilibrer naturellement quand les sessions Design/UX et Marketing donneront plus de matière Design/Humain, et guetter les occasions de contenu WP&Shopify/Actualité en dehors du projet lui-même.
+**Équilibre actuel (19 idées)** : 9 Dev · 5 Design · 4 Freelance · 1 Humain · 0 WP&Shopify · 0 Actualité. Toujours penché technique (sessions 09-11 très dev) — mêmes points de vigilance qu'en session 10 : guetter les occasions Humain/WP&Shopify/Actualité en dehors du code pur.
 
 ### Conseils (mis à jour à chaque session)
 
 - **Démarrage (session 10)** : vu la taille actuelle des audiences, ne visez pas tout de suite le rythme complet du plan (2 posts Instagram + 5 tweets/semaine) — ça mettrait une pression inutile sur des comptes encore vides. Commencer par 1 post LinkedIn/semaine (réseau déjà existant, 324 relations est une vraie base) + 2-3 tweets/semaine (les threads techniques courts performent souvent bien organiquement même à faible audience de départ). Instagram peut attendre d'avoir un peu de matière visuelle (captures d'écran anonymisées de dashboard, pas de contenu projet direct) plutôt que de le forcer avec du texte seul.
+- **Session 11 — avis franc** : la liste est passée de 13 à 19 idées sans qu'aucune (à ma connaissance) n'ait encore été publiée. C'est le vrai risque à ce stade — pas le manque de matière, mais l'accumulation sans publication, qui démotive avec le temps ("j'ai un backlog énorme, par où commencer ?"). Mon conseil : ne pas ajouter de nouvelle idée à la prochaine session tant qu'au moins 1 des 19 n'a pas été publiée. Si vous deviez n'en choisir qu'une pour démarrer, je prendrais l'**idée #15** (useEffect / anti-pattern React) : sujet précis, autosuffisant (pas besoin d'avoir suivi les sessions précédentes pour comprendre), et le genre de contenu "aha moment" qui engage bien sur LinkedIn dans la communauté dev francophone.
 
 ---
 
@@ -2080,7 +2170,8 @@ Système de formats et de thèmes : voir `wiwebapp_figma_carousel_system.md` (6 
 - Types réutilisés à plusieurs endroits → centralisés dans src/types/index.ts
 - Logique métier pure (pas d'I/O, pas de React) → testée dans la foulée de son écriture (Vitest) ; Server Actions et composants UI restent non testés tant qu'ils bougent encore
 - Si je pars dans une mauvaise direction, tu me le dis avant d'exécuter
-- Tu proposes les commits à la fin de chaque étape validée (petits commits atomiques, pas un seul gros commit de session)
+- Tu proposes les commits à la fin de chaque étape validée (petits commits atomiques, pas un seul gros commit de session) — **messages de commit en anglais** (décidé session 11)
+- Server Actions dans `src/lib/actions/<feature>.ts` · composants applicatifs dans `src/components/dashboard/<feature>/` (ou `shared/` si réutilisé par 2+ features) · fichiers de test dans `src/lib/tests/` (décidé session 11)
 - Quand on approche des 95% de la session, tu proposes de mettre à jour generer_devis_approximatif.md et de générer le prompt de la session suivante
 
 ---
